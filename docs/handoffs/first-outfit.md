@@ -65,6 +65,14 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 - "Show another" walks the whole fallback list: rested outfits one step away, then resting exact matches.
 - `suggest-page.ts`: the reason, "That's all of them", "Start again", the empty state. `main.ts` connects its two photo buttons to the save page's inputs.
 - If the occasion has outfits but none can be offered, show "Nothing for Work and Cold yet" with the same two buttons.
+- Settled before building:
+  - With a rested exact match, the list holds rested exact matches only. The fallback list is used only when there is none.
+  - One step away, both sides together: not worn yet first (saved order), then worn longest ago. Resting exact matches: worn longest ago first.
+  - Reasons: "No Cold outfit is free today. This one is for Mild." for one step away; "You wore this today", "You wore this yesterday" or "You wore this 3 days ago" for a resting match; `null` for an exact rested match.
+  - No outfits for the occasion: "Nothing saved for Work yet". After the last outfit: "That's all of them" and "Start again" only, no photo, also when there was a single outfit.
+  - `mountSuggest(root, { store, today, addPhoto })`, with `addPhoto?: (from: "take-photo" | "choose-photos") => void`, optional so AC-4's test stays as it is. `main.ts` clicks the input with that id.
+  - Saving bug: "Show another" is disabled while "Wear it" saves. If an occasion or a warmth is tapped meanwhile, the late result never replaces the new answer. The same holds for Undo, and for two quick warmth taps (the last one wins). Prove it in `suggest-page.test.ts` with a store whose `setWorn` resolves when the test says so, inside `it("AC-4: …")`.
+  - The missing favicon waits for slice 5, which adds the icons.
 
 ### Slice 3: today's weather
 
@@ -99,23 +107,26 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 | #   | State       | Branch                | PR  |
 | --- | ----------- | --------------------- | --- |
 | 1   | merged      | `feat/first-outfit-1` | #3  |
-| 2   | not started |                       |     |
+| 2   | in review   | `feat/first-outfit-2` |     |
 | 3   | not started |                       |     |
 | 4   | not started |                       |     |
 | 5   | not started |                       |     |
 
 ## Next session
 
-Start line: `Build slice 2 of docs/specs/first-outfit.md`, in a new session from latest main.
+Start line: `Build slice 3 of docs/specs/first-outfit.md`, in a new session from latest main, once slice 2 has merged.
 
-Now: branch none (slice 1 is merged and live), uncommitted none, last `pnpm check` passed, next action: build slice 2. Sam has been asked to run AC-5; slice 2 does not wait for it.
+Now: branch `feat/first-outfit-2`, uncommitted none, last `pnpm check` passed, next action: queue slice 2's pull request, then publish it. Sam's phone test (AC-5) runs in its own thread and holds nothing up.
 
 Read: this file, the spec, `docs/testing.md`.
 
-Queueing: Sam asked on 2026-12-27 for agents to queue their own PRs, which replaces "Sam merges" in the spec. Record it under the spec's Decisions in slice 2's PR.
+Queueing: an agent queues its own green pull request with `pnpm pr:queue` (spec, Decisions).
 
-Publishing: after the merge, upload `dist` with the Cloudflare connector: an assets upload session, the files, then a `PUT` of the script with `assets.jwt` and the text of `_headers` in `assets.config._headers`. Compare each file's SHA-256 with `dist` before uploading. Slice 1's live files, headers and save-and-suggest walkthrough were checked on 2026-12-27.
+Publishing: after the merge, upload `dist` with the Cloudflare connector: an assets upload session, the files, then a `PUT` of the script with `assets.jwt` and the text of `_headers` in `assets.config._headers`. Compare each file's SHA-256 with `dist` before uploading, then check the live files and headers.
 
-From the slice 1 review: tapping "Show another" while "Wear it" is still saving can show "Enjoy your day" under the wrong outfit. Fix it in slice 2. The page also asks for one file that returns 404, probably the favicon.
+Lessons:
 
-Lessons: slice 1 ended at the 600-line cap, so estimate source and CSS higher. `AGENTS.md` is 5 bytes under its cap: trim before adding.
+- A cloud session starts on Node 22. Install Node 26 and put it first on `PATH` in every command, or `pnpm` refuses to run.
+- Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there.
+- `AGENTS.md` is 6 bytes under its cap: trim before adding.
+- The page still asks for a favicon that returns 404. Slice 5 adds the icons.

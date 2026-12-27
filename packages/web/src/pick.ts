@@ -1,4 +1,4 @@
-/** Tags and matching. Pages take the rules from here and keep no copy. */
+/** Tags, matching, order and rest. Pages take the rules from here and keep no copy. */
 export const OCCASIONS = [
   ["work", "Work"],
   ["casual", "Casual"],
@@ -32,4 +32,51 @@ export function localDay(now: Date): string {
 /** Outfits with both tags, in the order given. */
 export function pick(outfits: Outfit[], occasion: Occasion, warmth: Warmth): Outfit[] {
   return outfits.filter((o) => o.occasion === occasion && o.warmth === warmth);
+}
+
+export type Suggestion = { outfit: Outfit; reason: string | null };
+
+const REST_DAYS = 7;
+
+export const labelOf = <T>(options: readonly (readonly [T, string])[], value: T) =>
+  options.find(([v]) => v === value)![1];
+
+/** Calendar days between two local days. Both parse as UTC, so a clock change adds nothing. */
+const daysSince = (day: string, today: string) =>
+  (Date.parse(today) - Date.parse(day)) / 86_400_000;
+
+function woreThis(days: number) {
+  if (days <= 0) return "You wore this today";
+  return days === 1 ? "You wore this yesterday" : `You wore this ${days} days ago`;
+}
+
+/**
+ * What to offer, best first: rested matches. With none, rested outfits one warmth
+ * step away, then the resting matches. Unworn come first, then worn longest ago.
+ */
+export function suggest(
+  outfits: Outfit[],
+  occasion: Occasion,
+  warmth: Warmth,
+  today: string,
+): Suggestion[] {
+  const ordered = [...outfits].sort((a, b) => (a.worn ?? "").localeCompare(b.worn ?? ""));
+  const rested = (o: Outfit) => o.worn === null || daysSince(o.worn, today) >= REST_DAYS;
+  const matches = pick(ordered, occasion, warmth);
+  const free = matches.filter(rested);
+  if (free.length) return free.map((outfit) => ({ outfit, reason: null }));
+
+  const step = (w: Warmth) => WARMTHS.findIndex(([v]) => v === w);
+  const near = ordered.filter(
+    (o) => o.occasion === occasion && Math.abs(step(o.warmth) - step(warmth)) === 1 && rested(o),
+  );
+  const asked = labelOf(WARMTHS, warmth);
+  return [
+    ...near.map((outfit) => ({
+      outfit,
+      reason: `No ${asked} outfit is free today. This one is for ${labelOf(WARMTHS, outfit.warmth)}.`,
+    })),
+    // No match is free here, so every one of them has a worn day.
+    ...matches.map((outfit) => ({ outfit, reason: woreThis(daysSince(outfit.worn!, today)) })),
+  ];
 }
