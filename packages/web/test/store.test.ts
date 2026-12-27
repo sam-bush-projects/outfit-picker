@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it } from "vitest";
+import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
+import { describe, expect, it, vi } from "vitest";
 import { openStore } from "../src/store.js";
 
 const photo = (...bytes: number[]) => ({ bytes: new Uint8Array(bytes).buffer, type: "image/jpeg" });
@@ -21,5 +21,28 @@ describe("first-outfit", () => {
     first.close();
     const saved = (await (await openStore(factory)).list()).map(plain);
     expect(saved).toEqual(outfits.map((o) => ({ ...plain(o), id: expect.any(Number) })));
+  });
+
+  it("AC-15: an add the full phone aborts rejects, and the earlier outfit is unchanged", async () => {
+    const store = await openStore(new IDBFactory());
+    const outfit = { photo: photo(1, 2), occasion: "work", warmth: "cold", worn: null } as const;
+    await store.add(outfit);
+    const earlier = (await store.list()).map(plain);
+    const real = IDBObjectStore.prototype.add;
+    vi.spyOn(IDBObjectStore.prototype, "add").mockImplementationOnce(function (
+      this: InstanceType<typeof IDBObjectStore>,
+      value,
+    ) {
+      const request = real.call(this, value);
+      // As on a full phone: the write is accepted, then the transaction aborts. The public
+      // abort() leaves `error` null, so this uses the library's own abort with a name.
+      const transaction = this.transaction as unknown as { _abort(name: string): void };
+      request.addEventListener("success", () => transaction._abort("QuotaExceededError"));
+      return request;
+    });
+    await expect(store.add({ ...outfit, photo: photo(3) })).rejects.toMatchObject({
+      name: "QuotaExceededError",
+    });
+    expect((await store.list()).map(plain)).toEqual(earlier);
   });
 });

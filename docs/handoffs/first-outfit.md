@@ -92,6 +92,15 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 - `photo.ts`: `fitSize(width, height)`, used by `readPhoto()`.
 - `save-page.ts`: `multiple`, a queue, "n of m", and an error that names the photo and the reason, then moves on.
 - Tests: a `readPhoto` that rejects for photo 2; a store whose `add` rejects with `QuotaExceededError`; reopen the same `IDBFactory` for "closed after the first".
+- Settled before building:
+  - The queue holds `File`s and reads them one at a time, so many photos never sit in memory together. A photo is read when its turn comes.
+  - "1 of 3" shows beside the preview only when more than one photo was chosen. An unreadable photo keeps its number: after photo 1 of 3 the page shows "3 of 3".
+  - The status line survives the move to the next photo. Unreadable: `Couldn't open photo 2 of 3 (NAME). It may be damaged or a type this phone can't show.` Not stored: `Couldn't save photo 2 of 3 (NAME). Your phone is out of space.` for a `QuotaExceededError`, else `Couldn't save photo 2 of 3 (NAME). Please try again.` With one photo, "the photo" replaces "photo 2 of 3 (NAME)".
+  - Messages of one batch add up, so a second failure never hides the first. The next choice of photos clears them. "Saved" shows after a save when no failure is left. When a tapped-again photo saves, its own message goes.
+  - When a photo isn't stored and more are waiting, the page moves on. With none waiting, the photo and its buttons stay, so another tap tries again, as today.
+  - Choosing photos again, or taking one, replaces the photos still waiting, as today. A slow read of a replaced photo is ignored; a save that fails after that is still named, as "an earlier photo (NAME)".
+  - Only `choose-photos` gets `multiple`. The camera photo keeps today as its worn date.
+  - `fitSize(width, height): { width, height }` rounds to whole pixels, at least 1, and never enlarges. `readPhoto()` draws at that size with `imageSmoothingQuality = "high"`.
 
 ### Slice 5: home screen and offline
 
@@ -113,15 +122,15 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 | --- | ----------- | --------------------- | --- |
 | 1   | merged      | `feat/first-outfit-1` | #3  |
 | 2   | merged      | `feat/first-outfit-2` | #5  |
-| 3   | in review   | `feat/first-outfit-3` |     |
-| 4   | not started |                       |     |
+| 3   | merged      | `feat/first-outfit-3` | #6  |
+| 4   | in review   | `feat/first-outfit-4` |     |
 | 5   | not started |                       |     |
 
 ## Next session
 
-Start line: `Build slice 4 of docs/specs/first-outfit.md`, in a new session from latest main, once slice 3 has merged.
+Start line: `Build slice 5 of docs/specs/first-outfit.md`, in a new session from latest main, once slice 4 has merged.
 
-Now: branch `feat/first-outfit-3`, uncommitted none, last `pnpm check` passed, next action: queue slice 3's pull request, then publish it. Sam's phone tests (AC-5, AC-12) hold nothing up.
+Now: branch `feat/first-outfit-4`, uncommitted none, last `pnpm check` passed, next action: queue slice 4's pull request, then publish it. Sam's phone tests (AC-5, AC-12) hold nothing up.
 
 Read: this file, the spec, `docs/testing.md`.
 
@@ -135,4 +144,7 @@ Lessons:
 - Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there.
 - `AGENTS.md` is 7 bytes under its cap: trim before adding.
 - Tests count towards the 600-line cap: ask the `test-writer` for tables (`it.each`) from the start.
+- The status line sits above the photo: below the buttons, a phone's screen cuts it off.
+- To see the real "out of space" error, run Chromium with its profile on a 40 MB `tmpfs` and save large photos. DevTools' quota override had no effect.
+- A cloud session lists the agents in `.claude/agents/` only after its first turn. Until then, start a general-purpose agent, with the model from the agent file, and tell it to read and follow that file.
 - The page still asks for a favicon that returns 404. Slice 5 adds the icons.
