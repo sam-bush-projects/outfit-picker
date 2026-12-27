@@ -2,7 +2,7 @@
 
 Takes the decision out of getting dressed. Save outfits you like as photos, and each morning the app picks one that suits today's weather and occasion.
 
-**Status:** not built yet. "Outfit Picker" is a working name.
+**Status:** being built. The first of five parts saves an outfit and suggests it. "Outfit Picker" is a working name.
 
 ## How it's built
 
