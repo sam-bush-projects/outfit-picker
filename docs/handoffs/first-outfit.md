@@ -1,0 +1,115 @@
+---
+spec: docs/specs/first-outfit.md
+---
+
+# first-outfit: handoff
+
+## Plan
+
+Reviewed 2026-12-27 by the main session. `web/` means `packages/web/`. Reference package: `packages/web` in `sam-bush-projects/chin-up`.
+
+### AC → test map
+
+Every test sits inside `describe("first-outfit")`, in the file its criterion names. All are unit tests; pages use happy-dom, the store uses a fake IndexedDB. AC-5, AC-12 and AC-18 are live procedures.
+
+### Invariants
+
+| Invariant                                                                                       | Module               | Slices |
+| ----------------------------------------------------------------------------------------------- | -------------------- | ------ |
+| Tags, matching, order, 7-day rest, fallback order, `localDay()`                                 | `web/src/pick.ts`    | 1, 2   |
+| Wear and Undo: `worn` is a local `YYYY-MM-DD` or `null`, written only through `store.setWorn()` | `web/src/store.ts`   | 1      |
+| Temperature → warmth, position rounding                                                         | `web/src/weather.ts` | 3      |
+| Stored photo size                                                                               | `web/src/photo.ts`   | 4      |
+
+Pages call these and hold no copy of the rules.
+
+### Contracts (fixed, so later slices don't edit slice 1's tests)
+
+```ts
+// pick.ts
+type Occasion = "work" | "casual" | "going-out" | "exercise";
+type Warmth = "warm" | "mild" | "cold";
+type Photo = { bytes: ArrayBuffer; type: string };
+type Outfit = { id: number; photo: Photo; occasion: Occasion; warmth: Warmth; worn: string | null };
+localDay(now: Date): string; // local parts, never toISOString()
+pick(outfits: Outfit[], occasion: Occasion, warmth: Warmth): Outfit[]; // tags only, saved order
+// store.ts
+openStore(factory?: IDBFactory): Promise<Store>;
+// Store: add(Omit<Outfit, "id">), list(), setWorn(id, worn), close()
+// save-page.ts and suggest-page.ts
+mountSave(root, { store, today, readPhoto }); // today: () => string; readPhoto: (f: File) => Promise<Photo>
+mountSuggest(root, { store, today });
+```
+
+### Slice 1: walking skeleton
+
+More than 4 source files, because it sets up the package. It stays one slice: no part of it can be tried on a phone alone.
+
+1. `web/package.json`, `web/tsconfig.json`, `web/vitest.config.ts`, from Chin Up. Keep `server.fs.strict: false`, or the harness e2e tests fail. Add `fake-indexeddb` at an exact version.
+2. Tests: `pick.test.ts` (AC-3), `store.test.ts` (AC-2: close and reopen on one `new IDBFactory()`, compare bytes), `save.test.ts` (AC-1: inject `readPhoto`), `suggest-page.test.ts` (AC-4: one outfit worn before, one never, so Undo is proven for both).
+3. `web/src/pick.ts`: the contract, plus the tag lists with their labels.
+4. `web/src/store.ts`: one object store with an auto-increment `id`. Store `ArrayBuffer`, not `Blob`. Resolve writes on the transaction's `complete`; reject on `abort` with `tx.error`.
+5. `web/src/dom.ts`: a small `el()` and a row-of-buttons helper.
+6. `web/src/photo.ts`: `readPhoto()` re-encodes to an upright JPEG through a canvas, at full size, so location details are dropped from the first publish.
+7. `web/src/save-page.ts`: inputs `take-photo` (`accept="image/*" capture="environment"`) and `choose-photos` (no `multiple` yet), then a preview and the two rows. Clear the pending photo before awaiting `add()`, so a double tap can't save twice. Reset the input's value. On failure show "Couldn't save".
+8. `web/src/suggest-page.ts`: occasion, "How warm is it today?", then one photo with "Wear it" and "Show another". Keep the match list from when it was asked for. Plain "Nothing saved for this yet", and wrap round after the last; slice 2 replaces both. Revoke old object URLs.
+9. `web/src/main.ts`, `web/index.html` (`noindex`), `web/src/style.css`: photo on top (`object-fit: contain`), buttons at the bottom, at least 48 px high, inside the safe area.
+10. `web/public/_headers`: Chin Up's two lines (keep `no-transform`), plus `Content-Security-Policy: default-src 'self'; img-src 'self' blob:; connect-src 'self'`.
+11. `web/wrangler.jsonc`: Worker `outfits-test`, domain `outfits-test.samuelbush.me`, `workers_dev` and `preview_urls` false.
+12. Docs: `web/AGENTS.md`; `AGENTS.md` Status (keep the `- **Exists:**` prefix, under 18,000 bytes) and Architecture map; `packages/web/public/_headers` in `.github/security-paths.txt`; a Cloudflare row and an AC-5 row in `docs/setup.md`; the spec index says `approved (AC-5 pending after merge)`.
+
+### Slice 2: rest and helpful answers
+
+- `pick.ts` gains `suggest(outfits, occasion, warmth, today): { outfit, reason: string | null }[]`, which calls `pick()`. `pick()` and AC-3 stay as they are. Count days with `Date.UTC` on the date parts; 7 or more is rested.
+- Clock change: use pairs that span one (10 → 17 March 2027, 25 March → 1 April 2027). Test `localDay()` late in the evening in a non-UTC zone.
+- "Show another" walks the whole fallback list: rested outfits one step away, then resting exact matches.
+- `suggest-page.ts`: the reason, "That's all of them", "Start again", the empty state. `main.ts` connects its two photo buttons to the save page's inputs.
+- If the occasion has outfits but none can be offered, show "Nothing for Work and Cold yet" with the same two buttons.
+
+### Slice 3: today's weather
+
+- First, try one Open-Meteo request from a browser page.
+- `weather.ts`: `warmthFor(value: unknown)`, `forecastUrl(lat, lon)`, `todaysHigh({ geolocation, fetch })`. `setTimeout` with an `AbortController`. Start the 5 seconds after permission is given.
+- If permission is already granted, get the weather when an occasion is tapped. Never ask on opening.
+- `suggest-page.ts`: "Use my location", the temperature in °C and °F, the credit link. The three buttons stay visible, and a late answer never replaces a tapped warmth.
+- `_headers`: `connect-src 'self' https://api.open-meteo.com`. Add `packages/web/src/weather.ts` to `.github/security-paths.txt`. An AC-12 row in `docs/setup.md`; the spec index.
+
+### Slice 4: many old photos
+
+- `photo.ts`: `fitSize(width, height)`, used by `readPhoto()`.
+- `save-page.ts`: `multiple`, a queue, "n of m", and an error that names the photo and the reason, then moves on.
+- Tests: a `readPhoto` that rejects for photo 2; a store whose `add` rejects with `QuotaExceededError`; reopen the same `IDBFactory` for "closed after the first".
+
+### Slice 5: home screen and offline
+
+- `install.test.ts` in the `node` environment runs Vite's `build()` into a temp dir. Set `testTimeout` to 30 s.
+- Manifest, two icons, and a build plugin that writes `sw.js` with the built files and a cache name made from the content. Cache `/`, not `/index.html`. Same-origin GETs only.
+- `protect.ts` wraps `store.add()` and calls `navigator.storage.persist()` after the first save. Remember "asked" in `localStorage`: Sam already has outfits by then, so an empty store is no test.
+- An AC-18 row in `docs/setup.md`; the spec index.
+
+### Risks
+
+- AC-5: slice 1 has no rest or order, so the two photos need different tags.
+- An upload that doesn't use Wrangler may not apply `_headers`. After each publish check the live headers, and compare the live HTML with `dist/index.html`.
+- happy-dom does no layout: check pages in a real browser at phone size. Run `pnpm test:e2e` before pushing slices 1 and 5.
+- Replacing the golden slice example with this one is its own PR.
+
+## Slices
+
+| #   | State       | Branch | PR  |
+| --- | ----------- | ------ | --- |
+| 1   | not started |        |     |
+| 2   | not started |        |     |
+| 3   | not started |        |     |
+| 4   | not started |        |     |
+| 5   | not started |        |     |
+
+## Next session
+
+Start line: `Build slice 1 of docs/specs/first-outfit.md`, in a new session from latest main.
+
+Now: branch `spec/first-outfit`, nothing uncommitted, last `pnpm check` passed, next action: build slice 1 on top of this branch.
+
+Read: this file, the spec, `docs/testing.md`.
+
+Lessons: none yet.
