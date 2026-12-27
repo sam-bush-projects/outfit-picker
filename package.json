@@ -1,0 +1,45 @@
+{
+  "name": "ai-bootstrap",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "test:e2e": "pnpm -r --if-present run test:e2e",
+    "conflict:autofix": "node scripts/conflict-autofix.mjs",
+    "handoffs": "node scripts/handoffs.mjs",
+    "pr:conflicts": "node scripts/pr-conflicts.mjs",
+    "pr:queue": "node scripts/pr-queue.mjs",
+    "review:verdicts": "node scripts/review-verdicts.mjs",
+    "refactor:check": "node scripts/refactor-check.mjs",
+    "retro:collect": "node scripts/retro-collect.mjs",
+    "setup:check": "node scripts/setup-check.mjs",
+    "slice:size": "node scripts/slice-size.mjs",
+    "prepare": "simple-git-hooks",
+    "template:sync": "node scripts/template-sync.mjs"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm check",
+    "commit-msg": "node scripts/commit-subject.mjs --file \"$1\""
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "simple-git-hooks": "2.14.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}
