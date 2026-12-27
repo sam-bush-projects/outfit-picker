@@ -160,7 +160,7 @@ describe("cross-pr-conflicts", () => {
             min_entries_to_merge: 1,
             max_entries_to_merge: 5,
             min_entries_to_merge_wait_minutes: 5,
-            check_response_timeout_minutes: 15,
+            check_response_timeout_minutes: 60,
           },
         },
       ],

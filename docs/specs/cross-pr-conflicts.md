@@ -80,7 +80,7 @@ pnpm pr:conflicts origin/pr/<n> ...
 **Merge queue (optional):**
 
 - `ci.yml` adds `merge_group:` to its triggers. Without it, a queued PR waits forever for `check` (job-alerts lesson, 2026-W50).
-- `docs/github/ruleset-merge-queue.json`: a second ruleset on the default branch with one `merge_queue` rule (`merge_method: MERGE`, `grouping_strategy: ALLGREEN`, `max_entries_to_build: 5`, `min_entries_to_merge: 1`, `max_entries_to_merge: 5`, `min_entries_to_merge_wait_minutes: 5`, `check_response_timeout_minutes: 15`). It sits beside `ruleset-main.json`, so a project that cannot use a queue skips the file and changes nothing.
+- `docs/github/ruleset-merge-queue.json`: a second ruleset on the default branch with one `merge_queue` rule (`merge_method: MERGE`, `grouping_strategy: ALLGREEN`, `max_entries_to_build: 5`, `min_entries_to_merge: 1`, `max_entries_to_merge: 5`, `min_entries_to_merge_wait_minutes: 5`, `check_response_timeout_minutes: 60`, 15 in the template). It sits beside `ruleset-main.json`, so a project that cannot use a queue skips the file and changes nothing.
 - GitHub offers a merge queue only for repos owned by an organization (public, or private on Enterprise Cloud). `sam-bush-projects/ai-bootstrap` is public and org-owned, so it qualifies.
 - A human applies it. With the queue on, a human adds a PR to the queue instead of merging it; agents still never merge or queue.
 
@@ -130,6 +130,7 @@ Filled in after merge.
 
 - AC-6: pending.
 - AC-8: pending. The queue is on in `sam-bush-projects/ai-bootstrap`, as a `merge_queue` rule inside the `main` ruleset (squash merges, 60-minute check timeout), not from `ruleset-merge-queue.json`. Seen 2026-12-22: PRs queued before `ci.yml` had `merge_group` got no `check` run; PR 65, which adds the trigger, then passed `check` in the queue (https://github.com/sam-bush-projects/ai-bootstrap/actions/runs/51192787112) and merged. The two-PR test has not been run.
+- Outfit Picker, seen 2026-12-27 with `gh api`: the queue is on in this repo as its own `merge-queue` ruleset (`30611606`), with a 60-minute check timeout. The ruleset file and AC-7's test now hold the live value instead of the template's 15 minutes. AC-8 has not been run here.
 
 ## Human-only steps
 

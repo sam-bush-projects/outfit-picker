@@ -98,7 +98,7 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 
 | #   | State       | Branch                | PR  |
 | --- | ----------- | --------------------- | --- |
-| 1   | in review   | `feat/first-outfit-1` |     |
+| 1   | merged      | `feat/first-outfit-1` | #3  |
 | 2   | not started |                       |     |
 | 3   | not started |                       |     |
 | 4   | not started |                       |     |
@@ -108,8 +108,14 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 
 Start line: `Build slice 2 of docs/specs/first-outfit.md`, in a new session from latest main.
 
-Now: branch `feat/first-outfit-1`, nothing uncommitted, last `pnpm check` passed, next action: publish slice 1 and ask Sam to run AC-5.
+Now: branch none (slice 1 is merged and live), uncommitted none, last `pnpm check` passed, next action: build slice 2. Sam has been asked to run AC-5; slice 2 does not wait for it.
 
 Read: this file, the spec, `docs/testing.md`.
+
+Queueing: Sam asked on 2026-12-27 for agents to queue their own PRs, which replaces "Sam merges" in the spec. Record it under the spec's Decisions in slice 2's PR.
+
+Publishing: after the merge, upload `dist` with the Cloudflare connector: an assets upload session, the files, then a `PUT` of the script with `assets.jwt` and the text of `_headers` in `assets.config._headers`. Compare each file's SHA-256 with `dist` before uploading. Slice 1's live files, headers and save-and-suggest walkthrough were checked on 2026-12-27.
+
+From the slice 1 review: tapping "Show another" while "Wear it" is still saving can show "Enjoy your day" under the wrong outfit. Fix it in slice 2. The page also asks for one file that returns 404, probably the favicon.
 
 Lessons: slice 1 ended at the 600-line cap, so estimate source and CSS higher. `AGENTS.md` is 5 bytes under its cap: trim before adding.

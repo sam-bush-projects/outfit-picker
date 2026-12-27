@@ -21,28 +21,28 @@ How the harness copied from `sam-bush-projects/ai-bootstrap` was built: one laye
 
 Product-owner decisions that apply across layers. Spec-level decisions live in each spec.
 
-| Date       | Decision                                                                                                                                  |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-09 | The repo is a reusable harness template.                                                                                                  |
-| 2026-12-09 | Stack: TypeScript, Node 22, pnpm workspaces. Node version superseded 2026-12-26.                                                          |
-| 2026-12-09 | AI reviewer: `anthropics/claude-code-action` with an `ANTHROPIC_API_KEY` secret. Superseded 2026-12-11.                                   |
-| 2026-12-11 | Reviews run in session. The CI reviewer is an opt-in example (`ai-review` label) on a subscription token (`CLAUDE_CODE_OAUTH_TOKEN`).     |
-| 2026-12-09 | CODEOWNERS `* @sbush92`; review requested, not required (single maintainer).                                                              |
-| 2026-12-09 | Signed commits not required yet; revisit after testing signing on one PR.                                                                 |
-| 2026-12-09 | Sandbox network allowlist: npm registry, `github.com`, `api.github.com`, `*.githubusercontent.com`.                                       |
-| 2026-12-09 | Outside the sandbox: `git push`/`fetch`/`pull`, `pnpm install`, `docker`.                                                                 |
-| 2026-12-09 | No migration-review rule (no database).                                                                                                   |
-| 2026-12-09 | Weekly retro on Mondays, run by the maintainer from the auto-opened issue.                                                                |
-| 2026-12-09 | Branch ruleset on `main` is set by the maintainer by hand after Layer 9; agents provide exact steps.                                      |
-| 2026-12-13 | The bootstrap prompt is a maintained document: each retro updates it with lessons that apply to any repo. Git history keeps the original. |
-| 2026-12-13 | Human setup lives in one ledger, `docs/setup.md`, with a verify command per step. A `setup-check` script is proposed to verify it.        |
-| 2026-12-26 | Node 26 (active LTS) replaces Node 22, to match job-alerts, Portfolio and chin-up.                                                        |
-| 2026-12-27 | Outfit Picker is copied from the template (bootstrap path A) as `sam-bush-projects/outfit-picker`, created private.                       |
-| 2026-12-27 | The harness packages keep the `@ai-bootstrap/` scope, so template changes port with fewer edits.                                          |
-| 2026-12-27 | `bootstrap.md` and its checker are deleted: they serve the template's public URL only.                                                    |
+| Date       | Decision                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | The repo is a reusable harness template.                                                                                                       |
+| 2026-12-09 | Stack: TypeScript, Node 22, pnpm workspaces. Node version superseded 2026-12-26.                                                               |
+| 2026-12-09 | AI reviewer: `anthropics/claude-code-action` with an `ANTHROPIC_API_KEY` secret. Superseded 2026-12-11.                                        |
+| 2026-12-11 | Reviews run in session. The CI reviewer is an opt-in example (`ai-review` label) on a subscription token (`CLAUDE_CODE_OAUTH_TOKEN`).          |
+| 2026-12-09 | CODEOWNERS `* @sbush92`; review requested, not required (single maintainer).                                                                   |
+| 2026-12-09 | Signed commits not required yet; revisit after testing signing on one PR.                                                                      |
+| 2026-12-09 | Sandbox network allowlist: npm registry, `github.com`, `api.github.com`, `*.githubusercontent.com`.                                            |
+| 2026-12-09 | Outside the sandbox: `git push`/`fetch`/`pull`, `pnpm install`, `docker`.                                                                      |
+| 2026-12-09 | No migration-review rule (no database).                                                                                                        |
+| 2026-12-09 | Weekly retro on Mondays, run by the maintainer from the auto-opened issue.                                                                     |
+| 2026-12-09 | Branch ruleset on `main` is set by the maintainer by hand after Layer 9; agents provide exact steps.                                           |
+| 2026-12-13 | The bootstrap prompt is a maintained document: each retro updates it with lessons that apply to any repo. Git history keeps the original.      |
+| 2026-12-13 | Human setup lives in one ledger, `docs/setup.md`, with a verify command per step. A `setup-check` script is proposed to verify it.             |
+| 2026-12-26 | Node 26 (active LTS) replaces Node 22, to match job-alerts, Portfolio and chin-up.                                                             |
+| 2026-12-27 | Outfit Picker is copied from the template (bootstrap path A) as `sam-bush-projects/outfit-picker`, created private, public since the same day. |
+| 2026-12-27 | The harness packages keep the `@ai-bootstrap/` scope, so template changes port with fewer edits.                                               |
+| 2026-12-27 | `bootstrap.md` and its checker are deleted: they serve the template's public URL only.                                                         |
 
 ## Repository facts
 
-- Private repository on a free plan: GitHub refuses rulesets here. If it goes public, the AI reviewer must skip fork PRs.
+- Public repository: the AI reviewer must skip fork PRs.
 - SHA-1 object format, unlike the template (SHA-256).
 - One maintainer.
