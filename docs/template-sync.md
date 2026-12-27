@@ -13,3 +13,5 @@ Since: 2026-12-27
 | #131        | skipped |      | Template-only: the plan for a pilot that measures the template itself, on job-alerts code. |
 | #132        | skipped |      | Template-only: builds the pilot from #131; its spec says it is not ported.                 |
 | #133        | ported  | #7   | Fixes slice 2 of `review-verdicts`.                                                        |
+| #134        | skipped |      | Template-only: more of the pilot from #131; its spec says it is not ported.                |
+| #135        | ported  |      | Fixes slice 2 of `review-verdicts`.                                                        |
