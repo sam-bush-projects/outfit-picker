@@ -81,6 +81,11 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 - If permission is already granted, get the weather when an occasion is tapped. Never ask on opening.
 - `suggest-page.ts`: "Use my location", the temperature in °C and °F, the credit link. The three buttons stay visible, and a late answer never replaces a tapped warmth.
 - `_headers`: `connect-src 'self' https://api.open-meteo.com`. Add `packages/web/src/weather.ts` to `.github/security-paths.txt`. An AC-12 row in `docs/setup.md`; the spec index.
+- Settled before building:
+  - Open-Meteo's own source turns CORS on for GET, so a browser page may call it. The cloud session could not reach the service: AC-12 proves it live.
+  - Location and the request get 5 seconds each. The browser starts the first one after permission, and it accepts a position up to an hour old.
+  - The high is kept for the day it was fetched, so another occasion needs no new request. A new day asks again.
+  - A late answer is ignored after any later tap except "Use my location", so it never takes away an Undo.
 
 ### Slice 4: many old photos
 
@@ -107,16 +112,16 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 | #   | State       | Branch                | PR  |
 | --- | ----------- | --------------------- | --- |
 | 1   | merged      | `feat/first-outfit-1` | #3  |
-| 2   | in review   | `feat/first-outfit-2` |     |
-| 3   | not started |                       |     |
+| 2   | merged      | `feat/first-outfit-2` | #5  |
+| 3   | in review   | `feat/first-outfit-3` |     |
 | 4   | not started |                       |     |
 | 5   | not started |                       |     |
 
 ## Next session
 
-Start line: `Build slice 3 of docs/specs/first-outfit.md`, in a new session from latest main, once slice 2 has merged.
+Start line: `Build slice 4 of docs/specs/first-outfit.md`, in a new session from latest main, once slice 3 has merged.
 
-Now: branch `feat/first-outfit-2`, uncommitted none, last `pnpm check` passed, next action: queue slice 2's pull request, then publish it. Sam's phone test (AC-5) runs in its own thread and holds nothing up.
+Now: branch `feat/first-outfit-3`, uncommitted none, last `pnpm check` passed, next action: queue slice 3's pull request, then publish it. Sam's phone tests (AC-5, AC-12) hold nothing up.
 
 Read: this file, the spec, `docs/testing.md`.
 
@@ -128,5 +133,6 @@ Lessons:
 
 - A cloud session starts on Node 22. Install Node 26 and put it first on `PATH` in every command, or `pnpm` refuses to run.
 - Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there.
-- `AGENTS.md` is 6 bytes under its cap: trim before adding.
+- `AGENTS.md` is 7 bytes under its cap: trim before adding.
+- Tests count towards the 600-line cap: ask the `test-writer` for tables (`it.each`) from the start.
 - The page still asks for a favicon that returns 404. Slice 5 adds the icons.

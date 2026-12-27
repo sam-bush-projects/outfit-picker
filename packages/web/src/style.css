@@ -50,6 +50,10 @@ button[aria-pressed="true"],
   background: #1d4ed8;
   border-color: #1d4ed8;
 }
+.credit {
+  justify-self: center;
+  font-size: 0.875rem;
+}
 label input {
   position: absolute;
   opacity: 0;

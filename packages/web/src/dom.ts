@@ -14,6 +14,7 @@ export const button = (label: string, onclick: () => void) =>
 /** A row of buttons, one per `[value, label]`, that shows which one was tapped. */
 export function choices<T>(options: readonly (readonly [T, string])[], pick: (value: T) => void) {
   const row = el("div", { className: "row" });
+  const buttons = new Map<T, HTMLButtonElement>();
   const press = (tapped?: HTMLButtonElement) => {
     for (const b of row.children) b.setAttribute("aria-pressed", String(b === tapped));
   };
@@ -22,10 +23,11 @@ export function choices<T>(options: readonly (readonly [T, string])[], pick: (va
       press(choice);
       pick(value);
     });
+    buttons.set(value, choice);
     row.append(choice);
   }
   press();
-  return { row, clear: () => press() };
+  return { row, clear: () => press(), choose: (value: T) => buttons.get(value)?.click() };
 }
 
 export function photoView(alt: string) {
