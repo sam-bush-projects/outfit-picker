@@ -114,7 +114,7 @@ const realPage = (geolocation: Geolocation, request: typeof fetch) =>
   });
 
 /** The whole app, started by `main.ts`, on a phone with these permissions. */
-async function app(permissions: unknown) {
+async function app(permissions: unknown, storage?: unknown) {
   vi.resetModules();
   fakePhotoUrls();
   const geolocation = located();
@@ -126,7 +126,7 @@ async function app(permissions: unknown) {
     return response(async () => forecast(8));
   });
   vi.stubGlobal("indexedDB", new IDBFactory());
-  vi.stubGlobal("navigator", { geolocation, permissions });
+  vi.stubGlobal("navigator", { geolocation, permissions, storage });
   document.body.innerHTML = '<div id="suggest"></div><div id="save"></div>';
   const root = document.querySelector<HTMLElement>("#suggest")!;
   await import("../src/main.js");
@@ -419,4 +419,27 @@ describe("first-outfit", () => {
       expect(snapshot()).toEqual(before);
     },
   );
+
+  it("AC-17: the started app asks for protection after a save and not on opening", async () => {
+    vi.stubGlobal("createImageBitmap", async () => ({ width: 1, height: 1, close: () => {} }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: () => {},
+    } as never);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((done) =>
+      done(new Blob(["small"], { type: "image/jpeg" })),
+    );
+    const persist = vi.fn(async () => true);
+    await app(undefined, { persist });
+    await settle();
+    expect(persist).not.toHaveBeenCalled();
+    const root = document.querySelector<HTMLElement>("#save")!;
+    const input = root.querySelector<HTMLInputElement>("#choose-photos")!;
+    Object.defineProperty(input, "files", { value: [new File(["shirt"], "shirt.jpg")] });
+    input.dispatchEvent(new Event("change"));
+    await tap(root, "Work");
+    await tap(root, "Cold");
+    await vi.waitFor(() => expect(persist).toHaveBeenCalled());
+    await settle();
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
 });

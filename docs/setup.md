@@ -123,3 +123,4 @@ A spec stays `approved (… pending after merge)` until these are recorded in it
 | usage-handoff          | AC-6        | Trusted local Pro or Max session, after merge; `check` fails at 1: restore   | pending                                             |
 | first-outfit           | AC-5        | An Android phone. Slice 1 was published 2026-12-27                           | pending                                             |
 | first-outfit           | AC-12       | An Android phone, once slice 3 is published                                  | pending                                             |
+| first-outfit           | AC-18       | An Android phone, once slice 5 is published                                  | pending                                             |

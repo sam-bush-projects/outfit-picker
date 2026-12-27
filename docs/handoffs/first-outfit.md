@@ -108,6 +108,14 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 - Manifest, two icons, and a build plugin that writes `sw.js` with the built files and a cache name made from the content. Cache `/`, not `/index.html`. Same-origin GETs only.
 - `protect.ts` wraps `store.add()` and calls `navigator.storage.persist()` after the first save. Remember "asked" in `localStorage`: Sam already has outfits by then, so an empty store is no test.
 - An AC-18 row in `docs/setup.md`; the spec index.
+- Settled before building:
+  - `web/vite.config.ts` uses `offline()` from `web/offline.ts`. After the files are written, `public/` included, it lists every file in the output except `_headers` and `sw.js`, with `index.html` as `/`, and writes `sw.js`. The cache name is `outfit-picker-` plus a SHA-256 prefix of the paths and contents, so the same files give the same `sw.js`.
+  - The worker: `install` stores all files with `cache: "reload"`, then `skipWaiting()`. `activate` deletes the other `outfit-picker-` caches, then `clients.claim()`. `fetch` answers same-origin GETs from its own cache first (`ignoreSearch`), then the network. It never touches the weather request, and never stores anything after `install`.
+  - So a new version shows the second time the app is opened after a publish. No update message in this slice.
+  - `main.ts` registers `/sw.js` in a build only (`import.meta.env.PROD`), and ignores a failure: the app works without it.
+  - `web/public/manifest.webmanifest`: `name` "Outfit Picker", `id`, `start_url` and `scope` `/`, `display` `standalone`, icons `icon-192.png` and `icon-512.png` with `purpose` `any maskable` (artwork inside the middle 80%). `index.html` links the manifest and uses `icon-192.png` as its favicon. The main session draws the icons.
+  - `protect.ts`: `protectOnSave(store: Store, deps: { persist?: () => Promise<boolean>; memory: () => Pick<globalThis.Storage, "getItem" | "setItem"> }): Store`. After an `add()` that worked, it calls `persist` unless `memory()` holds `asked-to-protect`, and sets that before calling. A failed `add()` asks nothing. A refusal, a rejection, a missing `persist` or a `memory()` that throws never fails or delays the save. If `memory()` throws, it asks at most once per opening.
+  - The AC-16 test runs the built `sw.js` in `node:vm` with fake caches: install, then go offline and request `/` and every built file. It also proves that a weather request and a POST are left alone.
 
 ### Risks
 
@@ -118,19 +126,19 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 
 ## Slices
 
-| #   | State       | Branch                | PR  |
-| --- | ----------- | --------------------- | --- |
-| 1   | merged      | `feat/first-outfit-1` | #3  |
-| 2   | merged      | `feat/first-outfit-2` | #5  |
-| 3   | merged      | `feat/first-outfit-3` | #6  |
-| 4   | in review   | `feat/first-outfit-4` |     |
-| 5   | not started |                       |     |
+| #   | State     | Branch                | PR  |
+| --- | --------- | --------------------- | --- |
+| 1   | merged    | `feat/first-outfit-1` | #3  |
+| 2   | merged    | `feat/first-outfit-2` | #5  |
+| 3   | merged    | `feat/first-outfit-3` | #6  |
+| 4   | merged    | `feat/first-outfit-4` | #8  |
+| 5   | in review | `feat/first-outfit-5` |     |
 
 ## Next session
 
-Start line: `Build slice 5 of docs/specs/first-outfit.md`, in a new session from latest main, once slice 4 has merged.
+Start line: `Write a spec for outfit-backup`, in a new session from latest main, once slice 5 has merged. It is the last slice here; `outfit-backup` comes next (spec, Scope).
 
-Now: branch `feat/first-outfit-4`, uncommitted none, last `pnpm check` passed, next action: queue slice 4's pull request, then publish it. Sam's phone tests (AC-5, AC-12) hold nothing up.
+Now: branch `feat/first-outfit-5`, uncommitted none, last `pnpm check` passed, next action: queue slice 5's pull request, then publish it. Then only Sam's phone tests (AC-5, AC-12, AC-18) are left.
 
 Read: this file, the spec, `docs/testing.md`.
 
@@ -147,4 +155,5 @@ Lessons:
 - The status line sits above the photo: below the buttons, a phone's screen cuts it off.
 - To see the real "out of space" error, run Chromium with its profile on a 40 MB `tmpfs` and save large photos. DevTools' quota override had no effect.
 - A cloud session lists the agents in `.claude/agents/` only after its first turn. Until then, start a general-purpose agent, with the model from the agent file, and tell it to read and follow that file.
-- The page still asks for a favicon that returns 404. Slice 5 adds the icons.
+- After a publish, the first opening still shows the old version and fetches the new one; the next opening shows it. Check a publish with a fresh browser profile, or open the page twice.
+- To test offline in a real browser: serve the build with the lines of `_headers`, open it once, stop the server, and open it again with the same profile.
