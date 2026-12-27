@@ -6,7 +6,7 @@
 
 ## Status
 
-- **Exists:** the harness, guardrails included; `web`, `first-outfit` slice 1. **Planned:** the rest.
+- **Exists:** the harness, guardrails too; `web`, `first-outfit` slices 1, 2. **Planned:** the rest.
 
 ## Commands
 

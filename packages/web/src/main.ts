@@ -10,7 +10,11 @@ const today = () => localDay(new Date());
 
 try {
   const store = await openStore();
-  mountSuggest(suggest, { store, today });
+  mountSuggest(suggest, {
+    store,
+    today,
+    addPhoto: (from) => document.getElementById(from)?.click(),
+  });
   mountSave(save, { store, today, readPhoto });
 } catch {
   suggest.textContent = "Couldn't open your outfits. Close this page and open it again.";

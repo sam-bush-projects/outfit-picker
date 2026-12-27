@@ -105,6 +105,7 @@ Product-owner decisions, dated.
   - Address: `outfits-test.samuelbush.me`, unlisted. One Worker, `outfits-test`, and one DNS name; nothing else changes in Cloudflare.
   - Warmth, from today's highest "feels like" temperature: Cold below 10 °C (50 °F), Warm from 21 °C (70 °F), Mild between.
   - Nothing matches: first the same occasion one warmth step away, then a resting outfit that matches.
+- 2026-12-27: Sam asked for vertical slices and for agents to queue their own pull requests in the merge queue. This replaces "Sam merges" above.
 
 ## Dependencies
 
