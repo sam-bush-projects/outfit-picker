@@ -29,6 +29,7 @@ scripts/**
 
 # Outbound fetches
 **/fetch/**
+packages/web/src/weather.ts
 
 # Deploy
 packages/web/public/_headers

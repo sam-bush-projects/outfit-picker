@@ -10,35 +10,99 @@ import {
   type Warmth,
 } from "./pick.js";
 import type { Store } from "./store.js";
+import { warmthFor } from "./weather.js";
+
+type Weather = {
+  /** True if location may be read without asking. */
+  allowed: () => Promise<boolean>;
+  /** Today's high in °C, or null. */
+  high: () => Promise<number | null>;
+};
 
 type Deps = {
   store: Store;
   today: () => string;
   addPhoto?: (from: "take-photo" | "choose-photos") => void;
+  weather?: Weather;
 };
 
-export function mountSuggest(root: HTMLElement, { store, today, addPhoto }: Deps) {
+export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weather }: Deps) {
   let occasion: Occasion;
   let matches: Suggestion[] = [];
   let index = 0;
-  /** Counts taps on an occasion or a warmth, so only the last one is answered. */
+  /** Counts the taps that change the answer, so nothing late replaces a newer one. */
   let taps = 0;
+  let fetched: { day: string; high: number } | null = null;
 
   const view = photoView("Suggested outfit");
   const answer = el("div");
   const occasions = choices(OCCASIONS, (value) => {
     occasion = value;
-    taps++;
+    tapped();
     warmths.clear();
     warmthStep.hidden = false;
     answer.replaceChildren();
+    if (todays() !== null) return useHigh();
+    const tap = taps;
+    void weather?.allowed().then((allowed) => {
+      if (allowed && tap === taps) void locate();
+    });
   });
   const warmths = choices(WARMTHS, (warmth) => void ask(warmth));
-  const warmthStep = el("div", {}, el("p", {}, "How warm is it today?"), warmths.row);
+
+  const note = el("p", { role: "status" });
+  const useLocation = button("Use my location", () => void locate());
+  const credit = el(
+    "a",
+    { href: "https://open-meteo.com/", className: "credit" },
+    "Weather data by Open-Meteo.com",
+  );
+  const question = el("p", {}, "How warm is it today?");
+  const warmthStep = el("div", {}, question, warmths.row, note, useLocation, credit);
   warmthStep.hidden = true;
 
+  const todays = () => (fetched?.day === today() ? fetched.high : null);
+
+  /** Shows today's temperature if there is one, and drops any other weather message. */
+  function showWeather() {
+    const high = todays();
+    note.textContent =
+      high === null
+        ? ""
+        : `Feels like up to ${Math.round(high)} °C (${Math.round(high * 1.8 + 32)} °F) today`;
+    credit.hidden = high === null;
+    useLocation.hidden = !weather || high !== null;
+  }
+
+  function tapped() {
+    taps++;
+    showWeather();
+  }
+
+  function useHigh() {
+    const warmth = warmthFor(todays());
+    if (warmth) warmths.choose(warmth);
+  }
+
+  /** Asking is not a tap that changes the answer, so it leaves one already on its way. */
+  async function locate() {
+    const tap = taps;
+    const day = today();
+    note.textContent = "Checking today's weather";
+    const high = await weather!.high().catch(() => null);
+    if (tap !== taps) return;
+    if (high === null) {
+      note.textContent = "Couldn't get today's weather. Tap how warm it is.";
+      return;
+    }
+    fetched = { day, high };
+    showWeather();
+    useHigh();
+  }
+
   async function ask(warmth: Warmth) {
-    const tap = ++taps;
+    tapped();
+    const tap = taps;
     answer.replaceChildren(); // So nothing from the last answer can still be tapped.
     const outfits = await store.list().catch(() => null);
     if (tap !== taps) return;
@@ -61,6 +125,7 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto }: Deps
     const match = matches[index];
     if (!match) {
       const again = button("Start again", () => {
+        tapped();
         index = 0;
         show();
       });
@@ -71,6 +136,7 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto }: Deps
     const wear = button("Wear it", () => void wearIt(outfit, wear, another));
     wear.className = "primary";
     const another = button("Show another", () => {
+      tapped();
       index++;
       show();
     });
@@ -91,12 +157,14 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto }: Deps
 
   /** `outfit.worn` still holds the day from before, which Undo writes back. */
   async function wearIt(outfit: Outfit, wear: HTMLButtonElement, another: HTMLButtonElement) {
+    tapped();
     wear.disabled = another.disabled = true;
     if (!(await record(outfit.id, today(), wear))) {
       wear.disabled = another.disabled = false;
       return;
     }
     const undo = button("Undo", async () => {
+      tapped();
       if (await record(outfit.id, outfit.worn, undo)) show();
     });
     const done = el("p", { role: "status" }, "Enjoy your day");
