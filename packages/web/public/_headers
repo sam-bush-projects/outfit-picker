@@ -1,0 +1,4 @@
+/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob:; connect-src 'self'

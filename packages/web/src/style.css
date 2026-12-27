@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden],
+div:empty,
+p:empty {
+  display: none !important;
+}
+body {
+  font: 1.125rem system-ui;
+  padding: 12px;
+}
+section {
+  margin-bottom: 24px;
+  border: 1px solid #888;
+  border-radius: 16px;
+  padding: 16px;
+}
+section,
+section div {
+  display: grid;
+  gap: 12px;
+}
+section .row {
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 8px;
+}
+section .row:has(> :nth-child(4)) {
+  grid-template-columns: 1fr 1fr;
+}
+button,
+.row label {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 8px;
+  font: inherit;
+  text-align: center;
+  background: transparent;
+  border: 2px solid #888;
+  border-radius: 12px;
+}
+button[aria-pressed="true"],
+.primary {
+  color: #fff;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+label input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+}
+label:focus-within {
+  outline: 3px solid;
+}
+img {
+  width: 100%;
+  height: 45dvh;
+  object-fit: contain;
+}

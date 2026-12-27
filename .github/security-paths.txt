@@ -31,6 +31,7 @@ scripts/**
 **/fetch/**
 
 # Deploy
+packages/web/public/_headers
 **/deploy/**
 **/k8s/**
 **/nginx/**
