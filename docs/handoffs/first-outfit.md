@@ -96,20 +96,20 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 
 ## Slices
 
-| #   | State       | Branch | PR  |
-| --- | ----------- | ------ | --- |
-| 1   | not started |        |     |
-| 2   | not started |        |     |
-| 3   | not started |        |     |
-| 4   | not started |        |     |
-| 5   | not started |        |     |
+| #   | State       | Branch                | PR  |
+| --- | ----------- | --------------------- | --- |
+| 1   | in review   | `feat/first-outfit-1` |     |
+| 2   | not started |                       |     |
+| 3   | not started |                       |     |
+| 4   | not started |                       |     |
+| 5   | not started |                       |     |
 
 ## Next session
 
-Start line: `Build slice 1 of docs/specs/first-outfit.md`, in a new session from latest main.
+Start line: `Build slice 2 of docs/specs/first-outfit.md`, in a new session from latest main.
 
-Now: branch `spec/first-outfit`, nothing uncommitted, last `pnpm check` passed, next action: build slice 1 on top of this branch.
+Now: branch `feat/first-outfit-1`, nothing uncommitted, last `pnpm check` passed, next action: publish slice 1 and ask Sam to run AC-5.
 
 Read: this file, the spec, `docs/testing.md`.
 
-Lessons: none yet.
+Lessons: slice 1 ended at the 600-line cap, so estimate source and CSS higher. `AGENTS.md` is 5 bytes under its cap: trim before adding.
