@@ -7,10 +7,10 @@ Run `pnpm --filter @ai-bootstrap/web dev` (or `build`, `test`, `typecheck`).
 ## Map
 
 - `src/pick.ts`: tags, matching, order, the 7-day rest, the fallback list and `localDay()`; pages keep no copy. `src/store.ts`: IndexedDB, photos as `ArrayBuffer`; worn dates change only through `setWorn()`.
-- `src/suggest-page.ts`, `src/save-page.ts`: the page's two areas, mounted by `src/main.ts`. `src/photo.ts`: re-encodes a photo, dropping details such as location.
+- `src/suggest-page.ts`, `src/save-page.ts`: the page's two areas, mounted by `src/main.ts`; chosen photos are read and saved one at a time. `src/photo.ts`: re-encodes a photo to at most 1,600 pixels on the long side, dropping details such as location.
 - `src/weather.ts`: today's high from Open-Meteo and the warmth it means; only the position to one decimal place leaves the phone.
 - `public/_headers`: `noindex`, `no-transform`, and a policy that blocks outside requests, Open-Meteo's forecast aside. `wrangler.jsonc`: the test Worker.
-- `docs/specs/first-outfit.md`: `test/pick.test.ts`, `test/store.test.ts`, `test/save.test.ts`, `test/suggest-page.test.ts`, `test/weather.test.ts`.
+- `docs/specs/first-outfit.md`: `test/pick.test.ts`, `test/store.test.ts`, `test/save.test.ts`, `test/photo.test.ts`, `test/suggest-page.test.ts`, `test/weather.test.ts`.
 
 ## Gotchas
 
