@@ -37,3 +37,4 @@ scripts/**
 **/Dockerfile*
 **/*compose*.yml
 **/*compose*.yaml
+**/wrangler.jsonc

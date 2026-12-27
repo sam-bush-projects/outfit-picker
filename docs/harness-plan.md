@@ -1,6 +1,6 @@
 # Harness plan
 
-How this template's harness is built: one layer per PR, each with its own spec. The brief is `docs/harness-bootstrap-prompt.md`.
+How the harness copied from `sam-bush-projects/ai-bootstrap` was built: one layer per PR, each with its own spec. The brief is `docs/harness-bootstrap-prompt.md`.
 
 ## Layers
 
@@ -37,9 +37,12 @@ Product-owner decisions that apply across layers. Spec-level decisions live in e
 | 2026-12-13 | The bootstrap prompt is a maintained document: each retro updates it with lessons that apply to any repo. Git history keeps the original. |
 | 2026-12-13 | Human setup lives in one ledger, `docs/setup.md`, with a verify command per step. A `setup-check` script is proposed to verify it.        |
 | 2026-12-26 | Node 26 (active LTS) replaces Node 22, to match job-alerts, Portfolio and chin-up.                                                        |
+| 2026-12-27 | Outfit Picker is copied from the template (bootstrap path A) as `sam-bush-projects/outfit-picker`, created private.                       |
+| 2026-12-27 | The harness packages keep the `@ai-bootstrap/` scope, so template changes port with fewer edits.                                          |
+| 2026-12-27 | `bootstrap.md` and its checker are deleted: they serve the template's public URL only.                                                    |
 
 ## Repository facts
 
-- Public repository: the AI reviewer must skip fork PRs.
-- SHA-256 object format: `actions/checkout` v7+, `gh pr update-branch` may fail.
+- Private repository on a free plan: GitHub refuses rulesets here. If it goes public, the AI reviewer must skip fork PRs.
+- SHA-1 object format, unlike the template (SHA-256).
 - One maintainer.

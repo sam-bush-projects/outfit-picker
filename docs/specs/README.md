@@ -64,7 +64,7 @@ Too small:
 | --- | --- | --- | --- |
 | [agent-commits](agent-commits.md) | harness | root, harness | implemented |
 | [agent-queue](agent-queue.md) | harness | root, harness | implemented |
-| [agent-setup](agent-setup.md) | harness | root, harness | implemented |
+| [agent-setup](agent-setup.md) | harness | root, harness | superseded |
 | [approval-rules](approval-rules.md) | harness | root, harness | approved (AC-5 pending after merge) |
 | [commit-conventions](commit-conventions.md) | harness | root, harness | implemented |
 | [conflict-autofix](conflict-autofix.md) | harness | root, harness | implemented |

@@ -2,11 +2,11 @@
 
 ## Product
 
-`ai-bootstrap` is a **template repository** for AI-led development. It holds no product. It holds the harness: the files, checks, agents and rules that let a coding agent plan, build, test and verify changes safely while a human approves every spec. Projects copy it and then add their own packages.
+**Outfit Picker** (working name) takes the decision out of getting dressed. People save outfits they like as photos, and the app suggests one at a time, by today's weather, the occasion and when it was last worn. It is a static TypeScript web app for phones, Android first: no server, database, accounts or AI, and photos never leave the phone. Brief: `docs/briefs/outfit-picker.md`. Harness: copied from `sam-bush-projects/ai-bootstrap`.
 
 ## Status
 
-- **Exists:** the harness, guardrails included; status per layer: `docs/specs/README.md`. **Planned:** the rest of `docs/harness-plan.md`, one layer per PR.
+- **Exists:** the harness, guardrails included; no product code yet. **Planned:** the app, one spec at a time.
 
 ## Commands
 
@@ -32,9 +32,9 @@ pnpm pr:queue <n>  # queue: your own green PR; others when asked
 
 - `AGENTS.md`: project memory, the single source; `CLAUDE.md` only imports it. `docs/specs/` (`README.md`: workflow, index); `docs/handoffs/`, one per spec being built; `docs/briefs/`, from `grill-me`.
 - `docs/setup.md`: human setup ledger, with verify commands and pending live procedures. `docs/harness-plan.md`: layer plan and the owner's harness decisions.
-- `bootstrap.md` (public raw URL, path A or B); `docs/harness-bootstrap-prompt.md` (new repos' harness; retros update it). `docs/testing.md`: test tiers. `docs/models.md`: agent models. `.claude/rules/`: detail loaded by each rule's `paths:`.
+- `docs/harness-bootstrap-prompt.md`: the template's brief; harness tests read it. `docs/testing.md`: test tiers. `docs/models.md`: agent models. `.claude/rules/`: detail loaded by each rule's `paths:`.
 - `packages/*` join `pnpm check` with no root config change. `harness` checks the harness config; `test-utils` is shared.
-- PR conflicts: `scripts/pr-conflicts.mjs`, `scripts/conflict-autofix.mjs`, `.github/workflows/conflict-autofix.yml`. Template sync: `scripts/template-sync.mjs`, `.github/workflows/template-sync.yml` (daily), `docs/template-sync.md` (ledger, only in copies).
+- PR conflicts: `scripts/pr-conflicts.mjs`, `scripts/conflict-autofix.mjs`, `.github/workflows/conflict-autofix.yml`. Template sync: `scripts/template-sync.mjs`, `.github/workflows/template-sync.yml` (daily), `docs/template-sync.md` (ledger).
 
 ## Dependency rules
 
@@ -62,7 +62,7 @@ The reference slice: new features copy its file structure. A project replaces it
 - Tests: pick the lowest tier that proves the criterion (`docs/testing.md`). Slow tests are `*.e2e.test.ts` and run in `pnpm test:e2e`, not in `pnpm check`.
 - Every package's `vitest.config.ts` loads `@ai-bootstrap/test-utils/network-guard` in `setupFiles`. Unit tests can reach local hosts only. Never work around the guard; a test that needs a real service belongs in the integration tier. Tests that spawn git or repo scripts pass `env: cleanEnv()` from `@ai-bootstrap/test-utils`.
 - Text written into a Markdown table cell escapes `\` first, then `|`.
-- This repo uses **SHA-256 object IDs**. Use `actions/checkout` v7 or later. `gh pr update-branch` may fail.
+- This repo uses SHA-1 object IDs, the template SHA-256: scripts must work with both.
 
 ## Definition of done
 

@@ -1,10 +1,12 @@
 ---
-status: implemented # draft | approved | implemented | superseded
+status: superseded # draft | approved | implemented | superseded
 phase: harness # harness | product
 packages: [root, harness]
 ---
 
 # agent-setup: one public URL any coding agent can fetch to bootstrap an AI repo
+
+> Superseded in this repo by [the 2026-12-27 decision in the harness plan](../harness-plan.md#decisions). `bootstrap.md` serves only the template, so its file, checker and tests are deleted here. Kept as history.
 
 ## Problem
 
