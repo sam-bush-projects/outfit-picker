@@ -7,6 +7,7 @@ Copied at template commit `c8cae8a`. Everything merged before the `Since:` date 
 Upstream: sam-bush-projects/ai-bootstrap
 Since: 2026-12-27
 
-| Template PR | Status | Port | Notes                                      |
-| ----------- | ------ | ---- | ------------------------------------------ |
-| #130        | ported |      | In the template when this repo was copied. |
+| Template PR | Status  | Port | Notes                                                                                      |
+| ----------- | ------- | ---- | ------------------------------------------------------------------------------------------ |
+| #130        | ported  |      | In the template when this repo was copied.                                                 |
+| #131        | skipped |      | Template-only: the plan for a pilot that measures the template itself, on job-alerts code. |
