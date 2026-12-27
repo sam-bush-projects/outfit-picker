@@ -1,5 +1,5 @@
 ---
-status: draft # draft | approved | implemented | superseded
+status: approved # draft | approved | implemented | superseded
 phase: product # harness | product
 packages: [web]
 evidence-date: 2026-12-27 # the day the sources were read
@@ -46,7 +46,7 @@ Getting dressed takes a decision every morning, even when you already own outfit
 - A worn outfit rests: it is not suggested until 7 calendar days after the day it was worn.
 - Order: outfits not worn yet first, oldest saved first, then the one worn longest ago.
 - "Wear it" records today and shows "Enjoy your day" with an Undo. "Show another" goes to the next match and changes nothing.
-- If nothing matches, the app offers the closest outfit and says why (see Open questions). After the last one it says "That's all of them" with "Start again".
+- If nothing matches, the app offers the closest outfit and says why (order: see Decisions). After the last one it says "That's all of them" with "Start again".
 
 **Weather**
 
@@ -93,26 +93,7 @@ Getting dressed takes a decision every morning, even when you already own outfit
 
 ## Open questions
 
-- **Which address does Sam use for the test month?** → default: A.
-
-  | Option                                                      | Basis    | Evidence                                                                                         | Source |
-  | ----------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ | ------ |
-  | **A. `outfits-test.samuelbush.me`, unlisted (recommended)** | judgment | Same way as Chin Up's test page. Claude publishes it through Sam's Cloudflare connection.        |        |
-  | B. The final public address now                             | judgment | Browser storage belongs to one address, so moving later means a backup and restore. No name yet. |        |
-
-- **Where do Cold, Mild and Warm begin?** → default: A.
-
-  | Option                                                                 | Basis    | Evidence                                                                                 | Source |
-  | ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------- | ------ |
-  | **A. Cold below 10 °C (50 °F), Warm from 21 °C (70 °F) (recommended)** | judgment | Roughly coat weather and T-shirt weather. Two numbers in one file, easy to change later. |        |
-  | B. Each person sets their own limits                                   | judgment | Fits everyone, but adds a settings page before anyone has tried the defaults.            |        |
-
-- **What comes first when nothing matches?** → default: A.
-
-  | Option                                                                                       | Basis    | Evidence                                                                      | Source |
-  | -------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------- | ------ |
-  | **A. Same occasion, one warmth step away; then a resting outfit that matches (recommended)** | judgment | A resting outfit may be in the wash. One step off can be fixed with a jacket. |        |
-  | B. A resting outfit that matches; then one warmth step away                                  | judgment | Always right for the weather, but may not be clean.                           |        |
+None open.
 
 ## Decisions
 
@@ -120,6 +101,10 @@ Product-owner decisions, dated.
 
 - 2026-12-27, from the agreed brief: whole outfits only; one suggestion at a time; chosen by weather, occasion and last worn; photos stay on the phone; old photos can be added; worn outfits rest instead of laundry tracking; web app, Android first; Sam alone uses it first.
 - 2026-12-27, assumptions Sam accepted with the brief: the occasions are work, casual, going out and exercise; the rest is seven days; iPhones wait for the public release; the stack is Chin Up's (TypeScript, Vite, Cloudflare).
+- 2026-12-27: spec approved by Sam, with the defaults for all three open questions. No data, guide or survey behind them; they are judgment. Approval covers the five slice pull requests and publishing test builds through Sam's Cloudflare connection. Sam merges.
+  - Address: `outfits-test.samuelbush.me`, unlisted. One Worker, `outfits-test`, and one DNS name; nothing else changes in Cloudflare.
+  - Warmth, from today's highest "feels like" temperature: Cold below 10 °C (50 °F), Warm from 21 °C (70 °F), Mild between.
+  - Nothing matches: first the same occasion one warmth step away, then a resting outfit that matches.
 
 ## Dependencies
 
