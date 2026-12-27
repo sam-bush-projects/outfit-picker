@@ -14,4 +14,4 @@ Since: 2026-12-27
 | #132        | skipped |      | Template-only: builds the pilot from #131; its spec says it is not ported.                 |
 | #133        | ported  | #7   | Fixes slice 2 of `review-verdicts`.                                                        |
 | #134        | skipped |      | Template-only: more of the pilot from #131; its spec says it is not ported.                |
-| #135        | ported  |      | Fixes slice 2 of `review-verdicts`.                                                        |
+| #135        | ported  | #9   | Fixes slice 2 of `review-verdicts`.                                                        |
