@@ -126,19 +126,19 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 
 ## Slices
 
-| #   | State     | Branch                | PR  |
-| --- | --------- | --------------------- | --- |
-| 1   | merged    | `feat/first-outfit-1` | #3  |
-| 2   | merged    | `feat/first-outfit-2` | #5  |
-| 3   | merged    | `feat/first-outfit-3` | #6  |
-| 4   | merged    | `feat/first-outfit-4` | #8  |
-| 5   | in review | `feat/first-outfit-5` |     |
+| #   | State  | Branch                | PR  |
+| --- | ------ | --------------------- | --- |
+| 1   | merged | `feat/first-outfit-1` | #3  |
+| 2   | merged | `feat/first-outfit-2` | #5  |
+| 3   | merged | `feat/first-outfit-3` | #6  |
+| 4   | merged | `feat/first-outfit-4` | #8  |
+| 5   | merged | `feat/first-outfit-5` | #10 |
 
 ## Next session
 
-Start line: `Write a spec for outfit-backup`, in a new session from latest main, once slice 5 has merged. It is the last slice here; `outfit-backup` comes next (spec, Scope).
+Start line: `Write a spec for outfit-backup`, in a new session from latest main. Every slice here is merged; `outfit-backup` comes next (spec, Scope).
 
-Now: branch `feat/first-outfit-5`, uncommitted none, last `pnpm check` passed, next action: queue slice 5's pull request, then publish it. Then only Sam's phone tests (AC-5, AC-12, AC-18) are left.
+Now: branch none, uncommitted none, last `pnpm check` passed, next action: record AC-12 (today's weather on Sam's phone) when Sam reports it. AC-5 and AC-18 passed.
 
 Read: this file, the spec, `docs/testing.md`.
 
