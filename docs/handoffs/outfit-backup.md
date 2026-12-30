@@ -126,16 +126,16 @@ No data, guide or survey behind these; they are judgment.
 | #   | State       | Branch                 | PR  |
 | --- | ----------- | ---------------------- | --- |
 | 1   | merged      | `feat/outfit-backup-1` | #16 |
-| 2   | in review   | `feat/outfit-backup-2` |     |
-| 3   | not started |                        |     |
+| 2   | merged      | `feat/outfit-backup-2` | #18 |
+| 3   | in review   | `feat/outfit-backup-3` |     |
 | 4   | not started |                        |     |
 | 5   | not started |                        |     |
 
 ## Next session
 
-Start line: `Build slice 3 of docs/specs/outfit-backup.md`, in a new session from latest main.
+Start line: `Build slice 4 of docs/specs/outfit-backup.md`, in a new session from latest main.
 
-Now: branch `feat/outfit-backup-2`, uncommitted none, last `pnpm check` passed, next action: merge slice 2's pull request and publish it. Sam's AC-4 is pending. Follow-up: a store `count()`, see Lessons.
+Now: branch `feat/outfit-backup-3`, uncommitted none, last `pnpm check` passed, next action: merge slice 3's pull request and publish it. Sam's AC-4 is pending. Follow-up: read ids without photos, see Lessons.
 
 Read: this file, the spec, `docs/testing.md`, and Publishing and Lessons in `docs/handoffs/first-outfit.md`.
 
@@ -143,8 +143,12 @@ Lessons:
 
 - Tests and docs count towards the 600-line cap. Slice 1 came to about 500, half of it tests.
 - `AGENTS.md` is 7 bytes under its cap: trim before adding.
-- `refresh()` loads every photo only to count the outfits. A `count()` in `store.ts` would avoid that; slice 3 needs the ids there anyway.
+- `refresh()` loads every photo only to count the outfits. Since slice 3 it needs their ids too, so the store would have to read keys only (`getAllKeys()`).
 - Checked for slice 2 in desktop Chromium with `_headers` unchanged: 100 photos (100 MB) download in under a second, and restore on the same phone and on an empty one.
 - 100 photos of about 1 MB each, in desktop Chromium: a backup or a restore took under 2 seconds. A phone is slower, and is not measured.
 - To test in a real browser, replace `showSaveFilePicker` with one that returns a file from `navigator.storage.getDirectory()`.
 - Saved outfits survived the update from slice 5 of `first-outfit`. In a test, call `registration.update()` and wait for the new cache before reloading, or the old version still shows.
+- After a restore only the added outfits count as backed up. Those already here still count towards the reminder: their tags may differ from the file.
+- Slice 5: Undo must keep the outfit's id, or the reminder counts it as new.
+- Publishing: in Cloudflare's asset manifest, use the first 32 characters of each file's raw SHA-256 as its hash. Then only changed files need uploading.
+- Checked for slice 3 in desktop Chromium: four outfits saved with the build of `main` survived the update, the fifth brought the reminder, and a backup removed it, also after reopening.
