@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { mountBackup } from "./backup-page.js";
+import { mountOutfits } from "./outfits-page.js";
 import { localDay } from "./pick.js";
 import { readPhoto } from "./photo.js";
 import { protectOnSave } from "./protect.js";
@@ -47,15 +48,24 @@ try {
     persist: async () => (await navigator.storage?.persist?.()) ?? false,
     memory: () => localStorage,
   });
+  const browser = document.createElement("div");
+  const outfits = mountOutfits(browser, {
+    store: protectedStore,
+    changed: () => suggestion.clear(),
+  });
   const yours = mountBackup(backup, {
     store: protectedStore,
     today,
     memory: () => localStorage,
-    changed: () => suggestion.clear(),
+    changed: () => {
+      suggestion.clear();
+      outfits.reset();
+    },
     ...(window.showSaveFilePicker && {
       saveScreen: (suggestedName: string) => window.showSaveFilePicker!({ suggestedName }),
     }),
   });
+  backup.append(browser); // After the mount above, which replaces what the section holds.
   void yours.refresh();
   const add: typeof protectedStore.add = async (outfit) => {
     await protectedStore.add(outfit);

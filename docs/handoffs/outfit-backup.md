@@ -96,12 +96,20 @@ Checks in `decodeBackup`, in this order:
 - `dom.ts`: `choices()` can mark a value without triggering its action; `photoView()` can release its image address.
 - `outfits-page.ts`: a tapped photo replaces the list, with "Back", and hides the browsing row, so there is only one "Work" button. Read the outfit again when it opens. After quick taps the last one wins; a failure goes back to the last saved tag.
 - `main.ts`: `changed` clears the suggestion; a restore calls `reset()`.
+- Settled before building:
+  - `mountBackup` owns the section's heading, so `main.ts` mounts `mountOutfits` in a `div` it appends to that section, below the backup status line.
+  - Closed, it shows only "See my outfits". A tap replaces that button with the row of four occasions. `reset()` goes back to closed, drops late reads and releases the photos.
+  - Each small photo is a `button` with an `img` in it. Newest first means the highest id first: `newest(outfits, occasion)` in `pick.ts`. With none: "Nothing saved for Exercise yet".
+  - The large view: "Back", the photo, "Last worn 1 December 2026" or "Not worn yet", then both rows with the outfit's tags marked. "Back" reads the list again for the same occasion, so an outfit moved to another occasion is gone from it.
+  - A tap on the tag that is already marked writes nothing. Compare with the marked tag, not the last saved one: Mild then Cold, tapped quickly, must end as Cold.
+  - Occasion and warmth are written apart, so a failure of one leaves the other. `changed` is called after each write that worked, also after "Back". The next tap clears "Couldn't save". A failure after "Back" still shows.
+  - A list or an outfit that can't be read, or is no longer there: "Couldn't open your outfits".
+  - `setWorn()` and `setTags()` share one read-and-write helper that fails on a missing outfit. This was planned for slice 5.
 
 ### Slice 5: deleting, with Undo
 
 - `outfits-page.test.ts`: AC-12, AC-13. Prove "next backup" by decoding one made after the delete.
 - `remove()` returns the record from the same transaction. Undo calls `addAll([outfit])` with the original id, which keeps its place and its backed-up state.
-- `setWorn()` and `setTags()` on a missing outfit must fail. Today `setWorn()` would write a broken record, for example from a second open tab. Add a case.
 - A restore removes a waiting Undo, or the outfit could be stored twice.
 
 ### Settled before building
@@ -127,15 +135,15 @@ No data, guide or survey behind these; they are judgment.
 | --- | ----------- | ---------------------- | --- |
 | 1   | merged      | `feat/outfit-backup-1` | #16 |
 | 2   | merged      | `feat/outfit-backup-2` | #18 |
-| 3   | in review   | `feat/outfit-backup-3` |     |
-| 4   | not started |                        |     |
+| 3   | merged      | `feat/outfit-backup-3` | #22 |
+| 4   | in review   | `feat/outfit-backup-4` |     |
 | 5   | not started |                        |     |
 
 ## Next session
 
-Start line: `Build slice 4 of docs/specs/outfit-backup.md`, in a new session from latest main.
+Start line: `Build slice 5 of docs/specs/outfit-backup.md`, in a new session from latest main.
 
-Now: branch `feat/outfit-backup-3`, uncommitted none, last `pnpm check` passed, next action: merge slice 3's pull request and publish it. Sam's AC-4 is pending. Follow-up: read ids without photos, see Lessons.
+Now: branch `feat/outfit-backup-4`, uncommitted none, last `pnpm check` passed, next action: merge slice 4's pull request and publish it. Sam's AC-4 is pending. Follow-up: read ids without photos, see Lessons.
 
 Read: this file, the spec, `docs/testing.md`, and Publishing and Lessons in `docs/handoffs/first-outfit.md`.
 
@@ -152,3 +160,5 @@ Lessons:
 - Slice 5: Undo must keep the outfit's id, or the reminder counts it as new.
 - Publishing: in Cloudflare's asset manifest, use the first 32 characters of each file's raw SHA-256 as its hash. Then only changed files need uploading.
 - Checked for slice 3 in desktop Chromium: four outfits saved with the build of `main` survived the update, the fifth brought the reminder, and a backup removed it, also after reopening.
+- Checked for slice 4 in desktop Chromium: outfits saved with the build of `main` survived the update, a changed tag cleared the suggestion and was kept after reopening, and a restore closed the list. 102 photos of 1,200 by 1,600 pixels listed in 0.2 seconds and were all decoded in 0.5. A phone's memory is not measured: the small photos are the full stored ones.
+- `setWorn()` and `setTags()` already fail on a missing outfit, since slice 4.

@@ -71,3 +71,16 @@ img {
   height: 45dvh;
   object-fit: contain;
 }
+section .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.grid button {
+  padding: 0;
+  overflow: hidden;
+}
+.grid img {
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}

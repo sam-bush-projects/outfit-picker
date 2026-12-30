@@ -38,6 +38,10 @@ export function pick(outfits: Outfit[], occasion: Occasion, warmth: Warmth): Out
   return outfits.filter((o) => o.occasion === occasion && o.warmth === warmth);
 }
 
+/** The outfits of one occasion, the last saved first. */
+export const newest = (outfits: Outfit[], occasion: Occasion) =>
+  outfits.filter((o) => o.occasion === occasion).sort((a, b) => b.id - a.id);
+
 export type Suggestion = { outfit: Outfit; reason: string | null };
 
 const REST_DAYS = 7;

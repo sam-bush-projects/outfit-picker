@@ -57,4 +57,15 @@ describe("outfit-backup", () => {
     });
     expect(await store.list()).toEqual([]);
   });
+
+  it.each(["setTags", "setWorn"] as const)(
+    "AC-11: %s() on a missing outfit rejects and stores nothing",
+    async (write) => {
+      const store = await openStore(new IDBFactory());
+      const saved =
+        write === "setTags" ? store.setTags(7, { warmth: "mild" }) : store.setWorn(7, "2026-12-29");
+      await expect(saved).rejects.toThrow();
+      expect(await store.list()).toEqual([]);
+    },
+  );
 });
