@@ -1,5 +1,5 @@
 ---
-status: draft # draft | approved | implemented | superseded
+status: approved # draft | approved | implemented | superseded
 phase: product # harness | product
 packages: [web]
 evidence-date: 2026-12-29 # the day the sources were read
@@ -88,34 +88,7 @@ Saved outfits exist only in the browser on Sam's phone. A lost phone or cleared 
 
 ## Open questions
 
-- **Where does the backup go?** → default: A.
-
-  | Option                                                                | Basis              | Evidence                                                                                                                                                  | Source                                                           |
-  | --------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-  | **A. The phone's save screen, where Sam picks a place (recommended)** | practice, judgment | Chrome on Android has it since version 132. A copy off the phone survives losing it. That Google Drive is offered there is not confirmed: AC-4 checks it. | https://developer.chrome.com/blog/new-in-chrome-132              |
-  | B. Always the Downloads folder                                        | judgment           | Works in every browser, but the file is lost with the phone unless Sam copies it.                                                                         |                                                                  |
-  | C. The share menu                                                     | practice           | Browsers share only listed file types: photos, PDF and text among them, no general data file. The backup would have to pose as a text file.               | https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share |
-
-- **When does the app remind you to back up?** → default: A.
-
-  | Option                                                       | Basis    | Evidence                                                             | Source |
-  | ------------------------------------------------------------ | -------- | -------------------------------------------------------------------- | ------ |
-  | **A. After 5 outfits that aren't in a backup (recommended)** | judgment | It appears only when there is something to lose, and stays one line. |        |
-  | B. Once a month                                              | judgment | Easy to predict, but it nags when nothing is new.                    |        |
-
-- **What does restoring do when the phone already has outfits?** → default: A.
-
-  | Option                                                             | Basis    | Evidence                                                               | Source |
-  | ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------- | ------ |
-  | **A. Add the missing ones and leave the rest alone (recommended)** | judgment | It can't lose anything. An outfit deleted since the backup comes back. |        |
-  | B. Replace everything with the backup                              | judgment | An exact copy, but it deletes outfits saved after the backup.          |        |
-
-- **How does deleting guard against a slip?** → default: A.
-
-  | Option                                         | Basis    | Evidence                                              | Source |
-  | ---------------------------------------------- | -------- | ----------------------------------------------------- | ------ |
-  | **A. Delete at once, with Undo (recommended)** | judgment | The same as "Wear it", and one tap less.              |        |
-  | B. Ask "Are you sure?" first                   | judgment | Safer after the page is closed, but a tap every time. |        |
+None open.
 
 ## Decisions
 
@@ -123,6 +96,11 @@ Product-owner decisions, dated.
 
 - 2026-12-27, from the agreed brief: photos stay on the phone, with no accounts or online photo storage; the app saves and restores a backup file and reminds you to save one; outfits can be edited and deleted; one suggestion, not a gallery, so the list of outfits stays closed until it is asked for.
 - 2026-12-27: agents queue their own pull requests (`first-outfit`, Decisions).
+- 2026-12-29: spec approved by Sam, with the defaults for all four open questions. Approval covers the five slice pull requests, queued by the agent that opens them once every check is green, and publishing each slice to `outfits-test.samuelbush.me`. Apart from the save screen itself ([in Chrome for Android since 132](https://developer.chrome.com/blog/new-in-chrome-132)), the defaults are judgment.
+  - Backups go wherever Sam picks in the phone's save screen. Not chosen: always Downloads, which is lost with the phone; the share menu, which [takes only listed file types](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share).
+  - The reminder appears after 5 outfits that aren't in a backup, not once a month.
+  - Restoring adds the missing outfits and leaves the rest alone. It does not replace everything.
+  - Deleting happens at once, with Undo, and does not ask first.
 
 ## Dependencies
 

@@ -1,0 +1,137 @@
+---
+spec: docs/specs/outfit-backup.md
+---
+
+# outfit-backup: handoff
+
+## Plan
+
+Reviewed 2026-12-29 by the main session. `web/` means `packages/web/`.
+
+### AC → test map
+
+Every test sits inside `describe("outfit-backup")`, in the file its criterion names. All are unit tests: happy-dom pages over `openStore(new IDBFactory())`, as in the existing tests. Use `it.each` for AC-3. AC-4 and AC-14 are live procedures.
+
+### Invariants
+
+| Invariant                                                                          | Module              | Slices  |
+| ---------------------------------------------------------------------------------- | ------------------- | ------- |
+| File format, checks and the three refusal messages; which outfits are already here | `web/src/backup.ts` | 1       |
+| Reminder: 5 or more outfits whose ids aren't in a backup                           | `web/src/backup.ts` | 3       |
+| All-or-nothing writes; tags, worn day and deletion change only through the store   | `web/src/store.ts`  | 1, 4, 5 |
+| Tag lists, `localDay()`, showing a day, newest first                               | `web/src/pick.ts`   | 1, 4    |
+
+Pages call these and hold no copy of the rules.
+
+### Contracts (fixed, so later slices don't edit earlier tests)
+
+```ts
+// backup.ts
+type Saved = Omit<Outfit, "id">;
+encodeBackup(outfits: Outfit[]): Blob; // never writes ids
+decodeBackup(file: Blob): Promise<Saved[]>; // throws BackupError; its message is the sentence shown
+// store.ts additions
+addAll(outfits: Saved[]): Promise<number[]>; // slice 1: one transaction; the new ids
+get(id): Promise<Outfit | undefined>; // slice 4
+setTags(id, { occasion?, warmth? }): Promise<void>; // slice 4
+remove(id): Promise<Outfit>; // slice 5: the record as it was when deleted
+// pages
+mountBackup(root, { store, today, saveScreen, memory, changed? }): { refresh(): Promise<void> };
+mountOutfits(root, { store, changed? }): { reset(): void }; // slice 4
+mountSuggest(...): { clear(): void }; // slice 2
+```
+
+- `saveScreen?: (name: string) => Promise<Pick<FileSystemFileHandle, "createWritable">>`. `main.ts` declares `showSaveFilePicker`, which TypeScript's DOM types lack.
+- `memory: () => Pick<Storage, "getItem" | "setItem">`, as in `web/src/protect.ts`.
+- Header: `{"format":"outfit-picker","version":1,"outfits":[{"occasion","warmth","worn","type","size"}]}`, with `format` always first.
+- Remembered under one key, `last-backup`: `{ day: string | null, ids: number[] }`. Write the ids from slice 1, or slice 3 would nag about outfits that are already backed up.
+
+Checks in `decodeBackup`, in this order:
+
+1. Read only the first bytes. If they aren't `{"format":"outfit-picker"`: "This isn't an Outfit Picker backup". Covers a photo and an empty file, and never loads a large video.
+2. No newline, or the line doesn't parse: "This backup is damaged".
+3. A version above 1: "This backup needs a newer version of the app".
+4. An unknown tag, a bad day, a type that isn't `image/…`, a bad size, or sizes that don't add up: "This backup is damaged".
+
+### Slice 1: save every outfit to a file and restore it
+
+1. `backup.test.ts` (AC-1, AC-3): mount the page and restore through its file input. Build at least one version 1 file by hand, so the format can't drift unnoticed. Add the "already here" half of AC-5 (settled below).
+2. `backup-page.test.ts` (AC-2): a fake save screen whose `close()` resolves when the test says so.
+3. `store.ts`: `addAll()`. Abort the transaction if any `add` throws, or the earlier ones still commit.
+4. `backup.ts`: format, checks, `BackupError`, and the already-here rule. Compare photos in the file with those on the phone only, never with each other, or AC-1's pair collapses. Length first, then bytes.
+5. `pick.ts`: `showDay("2026-12-29")` gives "29 December 2026".
+6. `backup-page.ts`:
+   - Both buttons, the last backup day, the "not encrypted" line and a status line.
+   - Open the save screen first, directly in the tap, then list and write. Otherwise the browser may refuse to open it.
+   - An `AbortError` from the save screen is a dismissal. The same error while writing is a failure: "Couldn't save the backup".
+   - Disable both buttons while busy.
+   - No `accept` on the restore input: the phone may grey out `.backup` files.
+7. `index.html`: a third section, "Your outfits". `style.css`: the restore label looks like a button.
+8. `main.ts`: mount it, `refresh()` after each save, hide the section when the store can't open.
+9. `protect.ts`: also ask for protection after `addAll()`, with a case in `install.test.ts`.
+10. Docs: `web/AGENTS.md`, root `AGENTS.md` Status.
+
+### Slice 2: restoring next to existing outfits, and clear failures
+
+- `backup.test.ts`: AC-5's messages, and AC-6 with the `_abort("QuotaExceededError")` method from `store.test.ts` on the second `add`. `backup-page.test.ts`: AC-7.
+- Move the "out of space" test in `save-page.ts` into one shared function.
+- `backup-page.ts`: the counts, the space message, the download through a link. "Added 1 outfit. 1 was already here."; the second time, "Added 0 outfits. 2 were already here."
+- `suggest-page.ts` returns `clear()`, which counts as a tap, so a late answer can't come back. `main.ts` calls it after a restore.
+
+### Slice 3: the reminder
+
+- `backup-page.test.ts`: AC-8, AC-9. Remount with the same memory for "opened again"; a `memory` that throws for "can't be used".
+- Count by id, not by "highest id backed up", which would hide unsaved outfits after a restore.
+- After a restore, add the new ids to the remembered ones and leave the day alone. Keep a copy in memory, so the reminder also goes when storage is blocked.
+
+### Slice 4: seeing outfits and fixing a tag
+
+- `outfits-page.test.ts`: AC-10, AC-11, with the suggest page mounted beside it.
+- `store.ts`: `get()` and `setTags()`, which reads and writes in one transaction, so it can't overwrite a new worn day.
+- `dom.ts`: `choices()` can mark a value without triggering its action; `photoView()` can release its image address.
+- `outfits-page.ts`: a tapped photo replaces the list, with "Back", and hides the browsing row, so there is only one "Work" button. Read the outfit again when it opens. After quick taps the last one wins; a failure goes back to the last saved tag.
+- `main.ts`: `changed` clears the suggestion; a restore calls `reset()`.
+
+### Slice 5: deleting, with Undo
+
+- `outfits-page.test.ts`: AC-12, AC-13. Prove "next backup" by decoding one made after the delete.
+- `remove()` returns the record from the same transaction. Undo calls `addAll([outfit])` with the original id, which keeps its place and its backed-up state.
+- `setWorn()` and `setTags()` on a missing outfit must fail. Today `setWorn()` would write a broken record, for example from a second open tab. Add a case.
+- A restore removes a waiting Undo, or the outfit could be stored twice.
+
+### Settled before building
+
+No data, guide or survey behind these; they are judgment.
+
+- The already-here rule ships in slice 1, its messages in slice 2. Without it, a restore on Sam's own phone would duplicate every outfit.
+- A download counts as a backup: the day and ids are remembered, and the page says to copy the file. Otherwise the reminder never goes away in such a browser.
+- The reminder shows in "Your outfits", above the backup button, so the page still leads with one suggestion.
+- If two outfits share a photo and one is deleted, a restore does not bring that one back: the photo is still on the phone.
+
+### Risks
+
+- Backup and restore load all photos at once. Try about 100 real-sized photos in a browser, and again for the small photos in slice 4.
+- `main.ts` has no unit test: check its wiring in a real browser each slice.
+- Check that the download works with `_headers` unchanged.
+- Whether Android adds an ending to `.backup` is not known. AC-4 shows it; restore ignores the name.
+- `backup.ts` reads files from outside: add it to `.github/security-paths.txt` in slice 1, which then needs a security review.
+
+## Slices
+
+| #   | State       | Branch | PR  |
+| --- | ----------- | ------ | --- |
+| 1   | not started |        |     |
+| 2   | not started |        |     |
+| 3   | not started |        |     |
+| 4   | not started |        |     |
+| 5   | not started |        |     |
+
+## Next session
+
+Start line: `Build slice 1 of docs/specs/outfit-backup.md`, in a new session from latest main.
+
+Now: branch none, uncommitted none, last `pnpm check` passed, next action: build slice 1.
+
+Read: this file, the spec, `docs/testing.md`, and Publishing and Lessons in `docs/handoffs/first-outfit.md`.
+
+Lessons: tests and docs count towards the 600-line cap, and slice 1 is estimated near the target. `AGENTS.md` is 7 bytes under its cap: trim before adding.
