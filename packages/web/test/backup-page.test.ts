@@ -1,6 +1,6 @@
 import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it, vi, type Mock } from "vitest";
-import { decodeBackup } from "../src/backup.js";
+import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
+import { decodeBackup, encodeBackup } from "../src/backup.js";
 import { openStore } from "../src/store.js";
 import { mount, remembering } from "./backup-mount.js";
 
@@ -31,6 +31,8 @@ function screen() {
   );
   return { open, write, close, finish, written };
 }
+
+afterEach(() => void vi.restoreAllMocks());
 
 const pause = () => new Promise((done) => setTimeout(done, 20));
 
@@ -88,5 +90,90 @@ describe("outfit-backup", () => {
     await store.add(outfit);
     await p.page.refresh();
     expect(p.save.disabled).toBe(false);
+  });
+
+  /** Stands in for the browser's download: the file behind each link that is clicked. */
+  function downloads() {
+    const files: Blob[] = [];
+    const got: { name: string; file: Blob }[] = [];
+    const url = vi.spyOn(URL, "createObjectURL").mockImplementation((file) => {
+      return `blob:${files.push(file as Blob) - 1}`;
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      const file = files[Number(this.href.split(":")[1])]!;
+      got.push({ name: this.download, file });
+    });
+    return { got, url };
+  }
+
+  it("AC-7: with no save screen the file is downloaded, to be copied off the phone", async () => {
+    const { got } = downloads();
+    const p = await mount(await phone(2));
+    p.save.click();
+    await vi.waitFor(() =>
+      expect(p.status()).toBe("Backed up 2 outfits to Downloads. Copy the file off this phone."),
+    );
+    expect(got.map((d) => d.name)).toEqual(["outfits-2026-12-29.backup"]);
+    expect(await decodeBackup(got[0]!.file)).toHaveLength(2);
+    expect(JSON.parse(p.kept.get("last-backup")!)).toEqual({ day: "2026-12-29", ids: [1, 2] });
+    expect(p.root.textContent).toContain("29 December 2026");
+  });
+
+  it.each(["write", "close", "download"] as const)(
+    "AC-7: a failure at %s says so, and the earlier backup day stays",
+    async (step) => {
+      const file = screen();
+      const fail = () => {
+        throw new DOMException("no", "QuotaExceededError");
+      };
+      if (step === "download") downloads().url.mockImplementation(fail);
+      else (file[step] as Mock).mockImplementation(async () => fail());
+      const memory = remembering();
+      const earlier = JSON.stringify({ day: "2026-12-01", ids: [1] });
+      memory.storage.setItem("last-backup", earlier);
+      const open = step === "download" ? undefined : file.open;
+      const p = await mount(await phone(2), open, memory);
+      p.save.click();
+      await vi.waitFor(() => expect(p.status()).toBe("Couldn't save the backup"));
+      expect(p.kept.get("last-backup")).toBe(earlier);
+      expect(p.root.textContent).toContain("1 December 2026");
+    },
+  );
+
+  it("AC-7: outfits that can't be read are reported, until they can be", async () => {
+    const store = await phone(1);
+    const list = vi.fn(store.list).mockRejectedValueOnce(new Error("unreadable"));
+    const p = await mount({ ...store, list }); // Its first `refresh()` must not reject.
+    expect(p.status()).toBe("Couldn't open your outfits");
+    await p.page.refresh();
+    expect([p.status(), p.save.disabled]).toEqual(["", false]);
+  });
+
+  it.each([
+    ["backup", "Backed up 2 outfits"],
+    ["restore", "Added 0 outfits."],
+  ])("AC-7: an unreadable list never replaces the message of a %s", async (action, message) => {
+    const store = await phone(2);
+    let broken = false;
+    const list = () => (broken ? Promise.reject(new Error("unreadable")) : store.list());
+    const file = screen();
+    file.close.mockImplementation(async () => void (broken = true));
+    const addAll: typeof store.addAll = async (outfits) => {
+      broken = true;
+      return store.addAll(outfits);
+    };
+    const p = await mount({ ...store, list, addAll }, file.open);
+    if (action === "backup") p.save.click();
+    else {
+      const empty = new File([encodeBackup([])], "outfits.backup");
+      Object.defineProperty(p.input, "files", { value: [empty] });
+      p.input.dispatchEvent(new Event("change"));
+    }
+    await vi.waitFor(() => expect(broken).toBe(true));
+    await pause();
+    await p.page.refresh();
+    expect(p.status()).toBe(message);
   });
 });
