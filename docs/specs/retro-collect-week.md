@@ -1,5 +1,5 @@
 ---
-status: approved # draft | approved | implemented | superseded
+status: implemented # draft | approved | implemented | superseded
 phase: harness # harness | product
 packages: [root, harness]
 evidence-date: 2026-12-28
@@ -60,10 +60,10 @@ Test files are in `packages/harness/test/`. Fixtures are in `packages/harness/te
 
 - **Whose midnight ends the week?** → default: A.
 
-  | Option                                       | Basis          | Evidence                                                                                                                                    | Source                          |
-  | -------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-  | **A. UTC, as `--since` today (recommended)** | data, judgment | `mergedSince()` already compares UTC dates. A Sunday-evening merge in Denver counts in the next week, but every PR is counted exactly once. | `scripts/retro-collect.mjs:257` |
-  | B. The maintainer's time zone                | judgment       | Matches how the week feels, but needs a time zone setting in the script and in every copy.                                                  |                                 |
+  | Option                                       | Basis          | Evidence                                                                                                                         | Source                          |
+  | -------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+  | **A. UTC, as `--since` today (recommended)** | data, judgment | `mergedIn()` compares UTC dates. A Sunday-evening merge in Denver counts in the next week, but every PR is counted exactly once. | `scripts/retro-collect.mjs:275` |
+  | B. The maintainer's time zone                | judgment       | Matches how the week feels, but needs a time zone setting in the script and in every copy.                                       |                                 |
 
 ## Decisions
 
@@ -80,4 +80,6 @@ Product-owner decisions, dated.
 
 ## Live procedure results
 
-AC-5 will be run and recorded in the template.
+Date, where, command, result, link.
+
+- AC-5, 2026-12-30: pass, run in the template, not here (see Decisions). After both slices merged there, `pnpm retro:collect --since 2026-12-21 --until 2026-12-27` printed 74 PRs, without #136. #102, #120 and #135 show 2 rounds, #95 shows 4 and #110 shows 0. Recorded in [sam-bush-projects/ai-bootstrap#145](https://github.com/sam-bush-projects/ai-bootstrap/pull/145).
