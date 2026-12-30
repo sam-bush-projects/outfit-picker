@@ -138,7 +138,7 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 
 Start line: `Write a spec for outfit-backup`, in a new session from latest main. Every slice here is merged; `outfit-backup` comes next (spec, Scope).
 
-Now: branch none, uncommitted none, last `pnpm check` passed, next action: record AC-12 (today's weather on Sam's phone) when Sam reports it. AC-5 and AC-18 passed.
+Now: branch none, uncommitted none, last `pnpm check` passed, next action: record AC-12 (today's weather on Sam's phone) when Sam reports it. AC-5 and AC-18 passed. Before this file is deleted, move the follow-ups, Publishing and the session lessons below to the `outfit-backup` spec or `packages/web/AGENTS.md`.
 
 Read: this file, the spec, `docs/testing.md`.
 

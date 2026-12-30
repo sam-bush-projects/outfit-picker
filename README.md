@@ -2,7 +2,7 @@
 
 Takes the decision out of getting dressed. Save outfits you like as photos, and each morning the app picks one that suits today's weather and occasion.
 
-**Status:** being built. The first of five parts saves an outfit and suggests it. "Outfit Picker" is a working name.
+**Status:** being built. All five parts of its first version are built: save outfits, get a suggestion, use today's weather, add old photos, and open it offline from the home screen. "Outfit Picker" is a working name.
 
 ## How it's built
 
