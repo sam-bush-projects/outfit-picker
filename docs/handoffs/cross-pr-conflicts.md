@@ -29,7 +29,7 @@ Risks: slice 2's own PR runs main's script, which has no `--all` yet, so its fir
 | 1   | merged    | claude/project-thread-j958fa | #49 |
 | 2   | merged    | claude/project-thread-8umeig | #54 |
 | 3   | merged    | claude/project-thread-0llc8w | #65 |
-| 4   | in review | claude/project-thread-5s0glm |     |
+| 4   | in review | claude/project-thread-5s0glm | #31 |
 
 Slices 1 to 3 were built in the template; their branches and PRs are there.
 
