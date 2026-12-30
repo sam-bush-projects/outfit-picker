@@ -1,4 +1,4 @@
-import { BackupError, decodeBackup, encodeBackup, isDay, missing } from "./backup.js";
+import { BackupError, decodeBackup, encodeBackup, isDay, missing, toRemind } from "./backup.js";
 import { button, el } from "./dom.js";
 import { showDay } from "./pick.js";
 import { outOfSpace, type Store } from "./store.js";
@@ -30,9 +30,12 @@ export function mountBackup(
   { store, today, saveScreen, memory, changed }: Deps,
 ) {
   let count = 0;
+  // Also kept here, so the reminder works when storage can't be used.
+  let kept: { day: string | null; ids: number[] } = { day: null, ids: [] };
   let busy = false;
   const status = el("p", { role: "status" });
   const last = el("p");
+  const reminder = el("p");
   const save = button("Save a backup", () => void backUp());
   const input = el("input", { type: "file" }); // No `accept`: it may grey out `.backup` files.
 
@@ -40,13 +43,25 @@ export function mountBackup(
     save.disabled = busy || !count;
     input.disabled = busy;
   };
-  const showLast = (day: unknown) => {
-    last.textContent = isDay(day) ? `Last backup: ${showDay(day)}` : "";
+  const showLast = () => {
+    last.textContent = kept.day ? `Last backup: ${showDay(kept.day)}` : "";
   };
+  function remember(next: typeof kept) {
+    kept = next;
+    try {
+      memory().setItem(LAST, JSON.stringify(kept));
+    } catch {
+      // Not remembered after this visit. The backup or restore still counts.
+    }
+    showLast();
+  }
   /** Never rejects, and never replaces another message that is shown. */
   async function refresh() {
     try {
-      count = (await store.list()).length;
+      const outfits = await store.list();
+      count = outfits.length;
+      const unsaved = toRemind(outfits, kept.ids);
+      reminder.textContent = unsaved ? `${unsaved} outfits aren't in a backup` : "";
       if (status.textContent === UNREADABLE) status.textContent = "";
     } catch {
       status.textContent ||= UNREADABLE;
@@ -87,12 +102,7 @@ export function mountBackup(
         await file.write(encodeBackup(outfits));
         await file.close();
       } else download(encodeBackup(outfits), name);
-      try {
-        memory().setItem(LAST, JSON.stringify({ day, ids: outfits.map((o) => o.id) }));
-      } catch {
-        // Not remembered: the file is saved all the same.
-      }
-      showLast(day);
+      remember({ day, ids: outfits.map((o) => o.id) });
       const done = `Backed up ${counted(outfits.length)}`;
       return handle ? done : `${done} to Downloads. Copy the file off this phone.`;
     });
@@ -106,7 +116,8 @@ export function mountBackup(
       const saved = await decodeBackup(file);
       const added = missing(saved, await store.list());
       try {
-        await store.addAll(added);
+        const ids = await store.addAll(added);
+        remember({ day: kept.day, ids: [...kept.ids, ...ids] }); // They are in that file.
       } catch (error) {
         if (outOfSpace(error)) return "Your phone is out of space";
         throw error;
@@ -119,7 +130,9 @@ export function mountBackup(
   });
 
   try {
-    showLast(JSON.parse(memory().getItem(LAST) ?? "null")?.day);
+    const { day, ids } = Object(JSON.parse(memory().getItem(LAST) ?? "null"));
+    kept = { day: isDay(day) ? day : null, ids: Array.isArray(ids) ? ids : [] };
+    showLast();
   } catch {
     // Nothing usable is remembered.
   }
@@ -127,6 +140,7 @@ export function mountBackup(
   root.replaceChildren(
     el("h2", {}, "Your outfits"),
     last,
+    reminder,
     el("div", { className: "row" }, save, el("label", {}, "Restore a backup", input)),
     el("p", {}, "A backup is not encrypted: anyone who can open the file can see your photos."),
     status,
