@@ -59,6 +59,10 @@ label input {
   opacity: 0;
   width: 1px;
 }
+button:disabled,
+label:has(:disabled) {
+  opacity: 0.5;
+}
 label:focus-within {
   outline: 3px solid;
 }

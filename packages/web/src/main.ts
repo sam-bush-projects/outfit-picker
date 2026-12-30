@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { mountBackup } from "./backup-page.js";
 import { localDay } from "./pick.js";
 import { readPhoto } from "./photo.js";
 import { protectOnSave } from "./protect.js";
@@ -7,8 +8,17 @@ import { openStore } from "./store.js";
 import { mountSuggest } from "./suggest-page.js";
 import { todaysHigh } from "./weather.js";
 
+declare global {
+  interface Window {
+    // TypeScript's DOM types lack it.
+    showSaveFilePicker?: (options: { suggestedName: string }) => Promise<FileSystemFileHandle>;
+  }
+}
+
 const suggest = document.querySelector<HTMLElement>("#suggest")!;
 const save = document.querySelector<HTMLElement>("#save")!;
+// A page without the section, as in `test/weather.test.ts`, still starts.
+const backup = document.querySelector<HTMLElement>("#backup") ?? document.createElement("section");
 const today = () => localDay(new Date());
 const weather = {
   // Without a clear "granted", location is asked for only when it is tapped.
@@ -37,8 +47,23 @@ try {
     persist: async () => (await navigator.storage?.persist?.()) ?? false,
     memory: () => localStorage,
   });
-  mountSave(save, { store: protectedStore, today, readPhoto });
+  const yours = mountBackup(backup, {
+    store: protectedStore,
+    today,
+    memory: () => localStorage,
+    ...(window.showSaveFilePicker && {
+      saveScreen: (suggestedName: string) => window.showSaveFilePicker!({ suggestedName }),
+    }),
+  });
+  void yours.refresh();
+  const add: typeof protectedStore.add = async (outfit) => {
+    await protectedStore.add(outfit);
+    // Not awaited: it must never fail or delay a save.
+    yours.refresh().catch(() => {});
+  };
+  mountSave(save, { store: { ...protectedStore, add }, today, readPhoto });
 } catch {
   suggest.textContent = "Couldn't open your outfits. Close this page and open it again.";
   save.hidden = true;
+  backup.hidden = true;
 }

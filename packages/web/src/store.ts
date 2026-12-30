@@ -2,6 +2,8 @@ import type { Outfit } from "./pick.js";
 
 export type Store = {
   add(outfit: Omit<Outfit, "id">): Promise<void>;
+  /** All of them or none. Gives the new ids. */
+  addAll(outfits: Omit<Outfit, "id">[]): Promise<number[]>;
   list(): Promise<Outfit[]>;
   setWorn(id: number, worn: string | null): Promise<void>;
   close(): void;
@@ -30,6 +32,22 @@ export async function openStore(factory: IDBFactory = indexedDB): Promise<Store>
     add: async (outfit) => {
       await run("readwrite", (s) => s.add(outfit));
     },
+    addAll: (outfits) =>
+      new Promise((resolve, reject) => {
+        const transaction = db.transaction("outfits", "readwrite");
+        const ids: number[] = [];
+        transaction.oncomplete = () => resolve(ids);
+        transaction.onabort = () => reject(transaction.error);
+        try {
+          for (const outfit of outfits) {
+            const request = transaction.objectStore("outfits").add(outfit);
+            request.onsuccess = () => ids.push(request.result as number);
+          }
+        } catch (error) {
+          transaction.abort(); // Or the earlier ones would still be kept.
+          reject(error);
+        }
+      }),
     list: () => run<Outfit[]>("readonly", (s) => s.getAll()),
     setWorn: async (id, worn) => {
       await run("readwrite", (s) => {

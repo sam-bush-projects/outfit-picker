@@ -29,6 +29,10 @@ export function localDay(now: Date): string {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
+/** A local day as words: "29 December 2026". */
+export const showDay = (day: string) =>
+  new Date(day).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
+
 /** Outfits with both tags, in the order given. */
 export function pick(outfits: Outfit[], occasion: Occasion, warmth: Warmth): Outfit[] {
   return outfits.filter((o) => o.occasion === occasion && o.warmth === warmth);

@@ -118,20 +118,27 @@ No data, guide or survey behind these; they are judgment.
 
 ## Slices
 
-| #   | State       | Branch | PR  |
-| --- | ----------- | ------ | --- |
-| 1   | not started |        |     |
-| 2   | not started |        |     |
-| 3   | not started |        |     |
-| 4   | not started |        |     |
-| 5   | not started |        |     |
+| #   | State       | Branch                 | PR  |
+| --- | ----------- | ---------------------- | --- |
+| 1   | in review   | `feat/outfit-backup-1` |     |
+| 2   | not started |                        |     |
+| 3   | not started |                        |     |
+| 4   | not started |                        |     |
+| 5   | not started |                        |     |
 
 ## Next session
 
-Start line: `Build slice 1 of docs/specs/outfit-backup.md`, in a new session from latest main.
+Start line: `Build slice 2 of docs/specs/outfit-backup.md`, in a new session from latest main.
 
-Now: branch none, uncommitted none, last `pnpm check` passed, next action: build slice 1.
+Now: branch `feat/outfit-backup-1`, uncommitted none, last `pnpm check` passed, next action: merge slice 1's pull request, publish it, and ask Sam for AC-4.
 
 Read: this file, the spec, `docs/testing.md`, and Publishing and Lessons in `docs/handoffs/first-outfit.md`.
 
-Lessons: tests and docs count towards the 600-line cap, and slice 1 is estimated near the target. `AGENTS.md` is 7 bytes under its cap: trim before adding.
+Lessons:
+
+- Tests and docs count towards the 600-line cap. Slice 1 came to about 500, half of it tests.
+- `AGENTS.md` is 7 bytes under its cap: trim before adding.
+- Until slice 2 adds the download, a browser with no save screen says "This browser can't save a backup yet." A restore says only "Restored": the counts and the space message are slice 2's.
+- 100 photos of about 1 MB each, in desktop Chromium: a backup or a restore took under 2 seconds. A phone is slower, and is not measured.
+- To test in a real browser, replace `showSaveFilePicker` with one that returns a file from `navigator.storage.getDirectory()`.
+- Saved outfits survived the update from slice 5 of `first-outfit`. In a test, call `registration.update()` and wait for the new cache before reloading, or the old version still shows.
