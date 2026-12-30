@@ -1,5 +1,5 @@
 ---
-status: approved # draft | approved | implemented | superseded
+status: implemented # draft | approved | implemented | superseded
 phase: product # harness | product
 packages: [web]
 evidence-date: 2026-12-27 # the day the sources were read
@@ -120,5 +120,5 @@ Product-owner decisions, dated.
 Filled in after merge for any live-procedure criterion: date, command, result, link.
 
 - **AC-5 (reported 2026-12-28):** passed, on Sam's phone at `outfits-test.samuelbush.me`. Sam was given the four steps on 2026-12-27 and reported "all worked correctly".
-- **AC-12:** pending.
+- **AC-12 (reported 2026-12-29):** passed, on Sam's phone at the same address. Sam was asked to tap an occasion and "Use my location", and whether today's temperature shows with a warmth already picked. Reported: "Yes weather is correct". Not said separately: that the Open-Meteo credit shows.
 - **AC-18 (reported 2026-12-28):** passed, on Sam's phone at the same address, with slice 5 published. Sam was asked to save an outfit, add the app to the home screen, turn on airplane mode and open it from the icon. Reported: "added to home screen" and "worked offline". Not said separately: that it opened full screen.
