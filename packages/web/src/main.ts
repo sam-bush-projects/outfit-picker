@@ -37,7 +37,7 @@ if (import.meta.env.PROD) navigator.serviceWorker?.register("/sw.js").catch(() =
 
 try {
   const store = await openStore();
-  mountSuggest(suggest, {
+  const suggestion = mountSuggest(suggest, {
     store,
     today,
     addPhoto: (from) => document.getElementById(from)?.click(),
@@ -51,6 +51,7 @@ try {
     store: protectedStore,
     today,
     memory: () => localStorage,
+    changed: () => suggestion.clear(),
     ...(window.showSaveFilePicker && {
       saveScreen: (suggestedName: string) => window.showSaveFilePicker!({ suggestedName }),
     }),
@@ -59,7 +60,7 @@ try {
   const add: typeof protectedStore.add = async (outfit) => {
     await protectedStore.add(outfit);
     // Not awaited: it must never fail or delay a save.
-    yours.refresh().catch(() => {});
+    void yours.refresh();
   };
   mountSave(save, { store: { ...protectedStore, add }, today, readPhoto });
 } catch {

@@ -12,10 +12,21 @@ export function remembering() {
 }
 
 /** The "Your outfits" area over `store`, with its two controls and its status line. */
-export async function mount(store: Store, saveScreen?: SaveScreen, memory = remembering()) {
+export async function mount(
+  store: Store,
+  saveScreen?: SaveScreen,
+  memory = remembering(),
+  changed = () => {},
+) {
   const root = document.createElement("div");
   document.body.replaceChildren(root);
-  const deps = { store, today, memory: () => memory.storage, ...(saveScreen && { saveScreen }) };
+  const deps = {
+    store,
+    today,
+    changed,
+    memory: () => memory.storage,
+    ...(saveScreen && { saveScreen }),
+  };
   const page = mountBackup(root, deps);
   await page.refresh();
   const named = <T extends Element>(tag: string) =>

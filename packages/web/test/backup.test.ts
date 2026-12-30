@@ -1,4 +1,4 @@
-import { IDBFactory } from "fake-indexeddb";
+import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
 import { encodeBackup } from "../src/backup.js";
 import type { Outfit } from "../src/pick.js";
@@ -37,7 +37,8 @@ const good = `${header([entry, { ...second, size: 2 }])}\nabcde`;
 async function phone(...saved: Saved[]) {
   const store = await openStore(new IDBFactory());
   for (const o of saved) await store.add(o);
-  const page = await mount(store);
+  const changed = vi.fn();
+  const page = await mount(store, undefined, undefined, changed);
   const restore = async (content: BlobPart) => {
     const chosen = new File([content], "outfits.backup");
     Object.defineProperty(page.input, "files", { configurable: true, value: [chosen] });
@@ -46,7 +47,7 @@ async function phone(...saved: Saved[]) {
     await vi.waitFor(() => expect(page.input.disabled).toBe(false));
   };
   const holds = async () => plain(await store.list());
-  return { ...page, store, restore, holds };
+  return { ...page, store, restore, holds, changed };
 }
 
 describe("outfit-backup", () => {
@@ -65,6 +66,7 @@ describe("outfit-backup", () => {
     const p = await phone();
     await p.restore(backup);
     await vi.waitFor(async () => expect(await p.holds()).toEqual(plain(saved)));
+    expect(p.status()).toBe("Added 3 outfits.");
   });
 
   const refused = {
@@ -112,7 +114,35 @@ describe("outfit-backup", () => {
     const p = await phone(mine);
     await p.restore(backup);
     await vi.waitFor(async () => expect(await p.holds()).toEqual(plain([mine, other])));
+    expect(p.status()).toBe("Added 1 outfit. 1 was already here.");
+    expect(p.changed).toHaveBeenCalledTimes(1);
     await p.restore(backup);
     expect(await p.holds()).toEqual(plain([mine, other]));
+    expect(p.status()).toBe("Added 0 outfits. 2 were already here.");
+    expect(p.changed).toHaveBeenCalledTimes(2); // Also when nothing was added.
+  });
+
+  it("AC-6: a restore that fills the phone stores none of it, and says so", async () => {
+    const p = await phone(outfit("mine", { worn: "2026-12-20" }));
+    const earlier = await p.holds();
+    const real = IDBObjectStore.prototype.add;
+    let adds = 0;
+    const spy = vi.spyOn(IDBObjectStore.prototype, "add").mockImplementation(function (
+      this: InstanceType<typeof IDBObjectStore>,
+      value,
+    ) {
+      const request = real.call(this, value);
+      // As in `store.test.ts`: the second write is accepted, then the transaction aborts.
+      const transaction = this.transaction as unknown as { _abort(name: string): void };
+      if (++adds === 2)
+        request.addEventListener("success", () => transaction._abort("QuotaExceededError"));
+      return request;
+    });
+    const theirs = [outfit("one"), outfit("two"), outfit("three")];
+    await p.restore(encodeBackup(theirs.map((o, i) => ({ ...o, id: i + 1 }))));
+    spy.mockRestore();
+    expect(p.status()).toContain("Your phone is out of space");
+    expect(await p.holds()).toEqual(earlier);
+    expect(p.changed).not.toHaveBeenCalled();
   });
 });
