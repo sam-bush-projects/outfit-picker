@@ -138,7 +138,7 @@ More than 4 source files, because it sets up the package. It stays one slice: no
 
 Start line: `Write a spec for outfit-backup`, in a new session from latest main. Every slice here is merged; `outfit-backup` comes next (spec, Scope).
 
-Now: branch none, uncommitted none, last `pnpm check` passed, next action: record AC-12 (today's weather on Sam's phone) when Sam reports it. AC-5 and AC-18 passed.
+Now: branch none, uncommitted none, last `pnpm check` passed, next action: record AC-12 (today's weather on Sam's phone) when Sam reports it. AC-5 and AC-18 passed. Before this file is deleted, move the follow-ups, Publishing and the session lessons below to the `outfit-backup` spec or `packages/web/AGENTS.md`.
 
 Read: this file, the spec, `docs/testing.md`.
 
@@ -146,14 +146,15 @@ Queueing: an agent queues its own green pull request with `pnpm pr:queue` (spec,
 
 Publishing: after the merge, upload `dist` with the Cloudflare connector: an assets upload session, the files, then a `PUT` of the script with `assets.jwt` and the text of `_headers` in `assets.config._headers`. Compare each file's SHA-256 with `dist` before uploading, then check the live files and headers.
 
-Lessons:
+Follow-ups that were only in pull request descriptions, for `outfit-backup` or a small fix:
+
+- #5: after saving a photo from the "Nothing saved" message, that message stays until a warmth is tapped again.
+- #5: if "Wear it" fails after another button was tapped, the page doesn't say so.
+- #5: "No Cold outfit is free today" also shows when no Cold outfit was ever saved.
+- #10: storage protection is asked for once, so a refusal before the app is installed is final. Consider asking again after installing.
+
+Lessons about the app are in `packages/web/AGENTS.md` (Gotchas). About sessions:
 
 - A cloud session starts on Node 22. Install Node 26 and put it first on `PATH` in every command, or `pnpm` refuses to run.
-- Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there.
 - `AGENTS.md` is 7 bytes under its cap: trim before adding.
-- Tests count towards the 600-line cap: ask the `test-writer` for tables (`it.each`) from the start.
-- The status line sits above the photo: below the buttons, a phone's screen cuts it off.
-- To see the real "out of space" error, run Chromium with its profile on a 40 MB `tmpfs` and save large photos. DevTools' quota override had no effect.
 - A cloud session lists the agents in `.claude/agents/` only after its first turn. Until then, start a general-purpose agent, with the model from the agent file, and tell it to read and follow that file.
-- After a publish, the first opening still shows the old version and fetches the new one; the next opening shows it. Check a publish with a fresh browser profile, or open the page twice.
-- To test offline in a real browser: serve the build with the lines of `_headers`, open it once, stop the server, and open it again with the same profile.
