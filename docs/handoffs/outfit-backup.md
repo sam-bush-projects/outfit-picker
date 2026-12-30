@@ -36,7 +36,7 @@ get(id): Promise<Outfit | undefined>; // slice 4
 setTags(id, { occasion?, warmth? }): Promise<void>; // slice 4
 remove(id): Promise<Outfit>; // slice 5: the record as it was when deleted
 // pages
-mountBackup(root, { store, today, saveScreen, memory, changed? }): { refresh(): Promise<void> };
+mountBackup(root, { store, today, saveScreen, memory, changed }): { refresh(): Promise<void> };
 mountOutfits(root, { store, changed? }): { reset(): void }; // slice 4
 mountSuggest(...): { clear(): void }; // slice 2
 ```
@@ -77,6 +77,11 @@ Checks in `decodeBackup`, in this order:
 - Move the "out of space" test in `save-page.ts` into one shared function.
 - `backup-page.ts`: the counts, the space message, the download through a link. "Added 1 outfit. 1 was already here."; the second time, "Added 0 outfits. 2 were already here."
 - `suggest-page.ts` returns `clear()`, which counts as a tap, so a late answer can't come back. `main.ts` calls it after a restore.
+- With none already here, the second sentence is left out: "Added 3 outfits."
+- `clear()` empties the answer and unmarks the warmth; the occasion stays marked. `mountBackup` calls `changed` after every restore that succeeds, also one that added nothing. Test `clear()` in `suggest-page.test.ts`, with a late answer.
+- After a download the page says "Backed up 2 outfits to Downloads. Copy the file off this phone." The day and ids are remembered as after the save screen.
+- If the outfits can't be read when the page opens, the status line says "Couldn't open your outfits". `refresh()` never rejects, and never replaces the message of a restore or backup that just ended.
+- `addAll()` in `store.test.ts`: an `add` that throws at once also keeps nothing, and the promise rejects.
 
 ### Slice 3: the reminder
 
@@ -120,17 +125,17 @@ No data, guide or survey behind these; they are judgment.
 
 | #   | State       | Branch                 | PR  |
 | --- | ----------- | ---------------------- | --- |
-| 1   | in review   | `feat/outfit-backup-1` |     |
-| 2   | not started |                        |     |
+| 1   | merged      | `feat/outfit-backup-1` | #16 |
+| 2   | in review   | `feat/outfit-backup-2` |     |
 | 3   | not started |                        |     |
 | 4   | not started |                        |     |
 | 5   | not started |                        |     |
 
 ## Next session
 
-Start line: `Build slice 2 of docs/specs/outfit-backup.md`, in a new session from latest main.
+Start line: `Build slice 3 of docs/specs/outfit-backup.md`, in a new session from latest main.
 
-Now: branch `feat/outfit-backup-1`, uncommitted none, last `pnpm check` passed, next action: merge slice 1's pull request, publish it, and ask Sam for AC-4.
+Now: branch `feat/outfit-backup-2`, uncommitted none, last `pnpm check` passed, next action: merge slice 2's pull request and publish it. Sam's AC-4 is pending. Follow-up: a store `count()`, see Lessons.
 
 Read: this file, the spec, `docs/testing.md`, and Publishing and Lessons in `docs/handoffs/first-outfit.md`.
 
@@ -138,7 +143,8 @@ Lessons:
 
 - Tests and docs count towards the 600-line cap. Slice 1 came to about 500, half of it tests.
 - `AGENTS.md` is 7 bytes under its cap: trim before adding.
-- Until slice 2 adds the download, a browser with no save screen says "This browser can't save a backup yet." A restore says only "Restored": the counts and the space message are slice 2's.
+- `refresh()` loads every photo only to count the outfits. A `count()` in `store.ts` would avoid that; slice 3 needs the ids there anyway.
+- Checked for slice 2 in desktop Chromium with `_headers` unchanged: 100 photos (100 MB) download in under a second, and restore on the same phone and on an empty one.
 - 100 photos of about 1 MB each, in desktop Chromium: a backup or a restore took under 2 seconds. A phone is slower, and is not measured.
 - To test in a real browser, replace `showSaveFilePicker` with one that returns a file from `navigator.storage.getDirectory()`.
 - Saved outfits survived the update from slice 5 of `first-outfit`. In a test, call `registration.update()` and wait for the new cache before reloading, or the old version still shows.

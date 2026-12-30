@@ -38,10 +38,8 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weathe
   const answer = el("div");
   const occasions = choices(OCCASIONS, (value) => {
     occasion = value;
-    tapped();
-    warmths.clear();
+    clear();
     warmthStep.hidden = false;
-    answer.replaceChildren();
     if (todays() !== null) return useHigh();
     const tap = taps;
     void weather?.allowed().then((allowed) => {
@@ -77,6 +75,13 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weathe
   function tapped() {
     taps++;
     showWeather();
+  }
+
+  /** Drops the warmth and the answer, on a new occasion or changed outfits. Counts as a tap. */
+  function clear() {
+    tapped();
+    warmths.clear();
+    answer.replaceChildren();
   }
 
   function useHigh() {
@@ -172,4 +177,5 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weathe
   }
 
   root.replaceChildren(el("h2", {}, "What to wear"), occasions.row, warmthStep, answer);
+  return { clear };
 }

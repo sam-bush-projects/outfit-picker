@@ -6,14 +6,14 @@ Run `pnpm --filter @ai-bootstrap/web dev` (or `build`, `test`, `typecheck`).
 
 ## Map
 
-- `src/pick.ts`: tags, matching, order, the 7-day rest, the fallback list and `localDay()`; pages keep no copy. `src/store.ts`: IndexedDB, photos as `ArrayBuffer`; worn dates change only through `setWorn()`; `addAll()` saves all or none.
-- `src/backup.ts`: the backup file's format, its checks and refusal messages, and which outfits are already here. `src/backup-page.ts`: the "Your outfits" area.
+- `src/pick.ts`: tags, matching, order, the 7-day rest, the fallback list and `localDay()`; pages keep no copy. `src/store.ts`: IndexedDB, photos as `ArrayBuffer`; worn dates change only through `setWorn()`; `addAll()` saves all or none; `outOfSpace()` tells a full phone from other failed writes.
+- `src/backup.ts`: the backup file's format, its checks and refusal messages, and which outfits are already here. `src/backup-page.ts`: the "Your outfits" area; with no save screen it downloads the file, and after a restore it clears the suggestion.
 - `src/suggest-page.ts`, `src/save-page.ts`: two of the page's areas, mounted by `src/main.ts`; chosen photos are read and saved one at a time. `src/photo.ts`: re-encodes a photo to at most 1,600 pixels on the long side, dropping details such as location.
 - `src/weather.ts`: today's high from Open-Meteo and the warmth it means; only the position to one decimal place leaves the phone.
 - `src/protect.ts`: after the first save, asks the browser once to protect its storage. `offline.ts` (used by `vite.config.ts`): writes `sw.js`, which keeps every built file for use without a connection. `public/manifest.webmanifest` and the icons: adding to the home screen.
 - `public/_headers`: `noindex`, `no-transform`, and a policy that blocks outside requests, Open-Meteo's forecast aside. `wrangler.jsonc`: the test Worker.
 - `docs/specs/first-outfit.md`: `test/pick.test.ts`, `test/store.test.ts`, `test/save.test.ts`, `test/photo.test.ts`, `test/suggest-page.test.ts`, `test/weather.test.ts`, `test/install.test.ts`.
-- `docs/specs/outfit-backup.md`: `test/backup.test.ts`, `test/backup-page.test.ts`.
+- `docs/specs/outfit-backup.md`: `test/backup.test.ts`, `test/backup-page.test.ts`, and the `outfit-backup` cases in `test/store.test.ts` and `test/suggest-page.test.ts`.
 
 ## Gotchas
 

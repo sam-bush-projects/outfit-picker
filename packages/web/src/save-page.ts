@@ -1,6 +1,6 @@
 import { choices, el, photoView } from "./dom.js";
 import { OCCASIONS, WARMTHS, type Occasion, type Photo, type Warmth } from "./pick.js";
-import type { Store } from "./store.js";
+import { outOfSpace, type Store } from "./store.js";
 
 type Deps = { store: Store; today: () => string; readPhoto: (file: File) => Promise<Photo> };
 
@@ -80,10 +80,7 @@ export function mountSave(root: HTMLElement, { store, today, readPhoto }: Deps) 
     const { batch, index, photo, worn } = chosen;
     const failure = await store.add({ photo, worn, occasion, warmth }).then(
       () => null,
-      (error: unknown) =>
-        error instanceof DOMException && error.name === "QuotaExceededError"
-          ? "Your phone is out of space."
-          : "Please try again.",
+      (error: unknown) => (outOfSpace(error) ? "Your phone is out of space." : "Please try again."),
     );
     const file = batch.files[index]!;
     if (batch !== current) {

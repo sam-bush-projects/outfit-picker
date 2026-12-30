@@ -20,12 +20,12 @@ async function page(saved: Saved[], wrap: (store: Store) => Store = (store) => s
   const root = document.createElement("div");
   document.body.replaceChildren(root);
   const addPhoto = vi.fn();
-  mountSuggest(root, { store: wrap(store), today, addPhoto });
+  const suggest = mountSuggest(root, { store: wrap(store), today, addPhoto });
   const src = () => root.querySelector("img")?.getAttribute("src");
   const shows = (type: string) => vi.waitFor(() => expect(src()).toBe(`blob:${type}`));
   const says = (text: string) => vi.waitFor(() => expect(root.textContent).toContain(text));
   const buttons = () => [...root.querySelectorAll("button")].map((b) => b.textContent);
-  return { root, addPhoto, src, shows, says, buttons };
+  return { root, suggest, addPhoto, src, shows, says, buttons };
 }
 
 /** Holds back store calls until the test releases them, in the order it likes. */
@@ -183,4 +183,27 @@ describe("first-outfit", () => {
     await tap(root, "Start again");
     await shows("image/b");
   });
+});
+
+describe("outfit-backup", () => {
+  it.each(["shown", "still on its way"])(
+    "AC-5: clear() after a restore drops an answer %s, and keeps the occasion",
+    async (answer) => {
+      const { held, hold, release } = holder();
+      const late = answer !== "shown";
+      const { root, suggest, src, shows, buttons } = await page([["image/a", "cold"]], (store) =>
+        late ? { ...store, list: () => hold(() => store.list()) } : store,
+      );
+      await tap(root, "Work");
+      await tap(root, "Cold");
+      if (late) expect(held).toHaveLength(1);
+      else await shows("image/a");
+      suggest.clear();
+      if (late) await release();
+      expect(src()).toBeUndefined();
+      expect(buttons()).not.toContain("Wear it");
+      const marked = [...root.querySelectorAll('[aria-pressed="true"]')];
+      expect(marked.map((b) => b.textContent)).toEqual(["Work"]);
+    },
+  );
 });

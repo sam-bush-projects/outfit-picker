@@ -1,9 +1,10 @@
 import { BackupError, decodeBackup, encodeBackup, isDay, missing } from "./backup.js";
 import { button, el } from "./dom.js";
 import { showDay } from "./pick.js";
-import type { Store } from "./store.js";
+import { outOfSpace, type Store } from "./store.js";
 
 const LAST = "last-backup";
+const UNREADABLE = "Couldn't open your outfits";
 
 type Deps = {
   store: Store;
@@ -11,9 +12,23 @@ type Deps = {
   /** The phone's save screen. Some browsers have none. */
   saveScreen?: (name: string) => Promise<Pick<FileSystemFileHandle, "createWritable">>;
   memory: () => Pick<Storage, "getItem" | "setItem">;
+  /** Called after a restore, which changes what can be suggested. */
+  changed: () => void;
 };
 
-export function mountBackup(root: HTMLElement, { store, today, saveScreen, memory }: Deps) {
+const counted = (n: number) => `${n} ${n === 1 ? "outfit" : "outfits"}`;
+
+function download(file: Blob, name: string) {
+  const url = URL.createObjectURL(file);
+  el("a", { href: url, download: name }).click();
+  // Not at once: a large download could be cut off.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export function mountBackup(
+  root: HTMLElement,
+  { store, today, saveScreen, memory, changed }: Deps,
+) {
   let count = 0;
   let busy = false;
   const status = el("p", { role: "status" });
@@ -28,8 +43,14 @@ export function mountBackup(root: HTMLElement, { store, today, saveScreen, memor
   const showLast = (day: unknown) => {
     last.textContent = isDay(day) ? `Last backup: ${showDay(day)}` : "";
   };
+  /** Never rejects, and never replaces another message that is shown. */
   async function refresh() {
-    count = (await store.list()).length;
+    try {
+      count = (await store.list()).length;
+      if (status.textContent === UNREADABLE) status.textContent = "";
+    } catch {
+      status.textContent ||= UNREADABLE;
+    }
     enable();
   }
 
@@ -49,31 +70,31 @@ export function mountBackup(root: HTMLElement, { store, today, saveScreen, memor
   }
 
   function backUp() {
-    if (!saveScreen) {
-      status.textContent = "This browser can't save a backup yet.";
-      return;
-    }
     const day = today();
+    const name = `outfits-${day}.backup`;
     return during("Couldn't save the backup", async () => {
       // Opened first, directly in the tap: later the browser may refuse.
       let handle;
       try {
-        handle = await saveScreen(`outfits-${day}.backup`);
+        handle = await saveScreen?.(name);
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return ""; // Dismissed.
         throw error;
       }
       const outfits = await store.list();
-      const file = await handle.createWritable();
-      await file.write(encodeBackup(outfits));
-      await file.close();
+      if (handle) {
+        const file = await handle.createWritable();
+        await file.write(encodeBackup(outfits));
+        await file.close();
+      } else download(encodeBackup(outfits), name);
       try {
         memory().setItem(LAST, JSON.stringify({ day, ids: outfits.map((o) => o.id) }));
       } catch {
         // Not remembered: the file is saved all the same.
       }
       showLast(day);
-      return `Backed up ${outfits.length} ${outfits.length === 1 ? "outfit" : "outfits"}`;
+      const done = `Backed up ${counted(outfits.length)}`;
+      return handle ? done : `${done} to Downloads. Copy the file off this phone.`;
     });
   }
 
@@ -83,8 +104,17 @@ export function mountBackup(root: HTMLElement, { store, today, saveScreen, memor
     if (!file) return;
     void during("Couldn't restore the backup", async () => {
       const saved = await decodeBackup(file);
-      await store.addAll(missing(saved, await store.list()));
-      return "Restored";
+      const added = missing(saved, await store.list());
+      try {
+        await store.addAll(added);
+      } catch (error) {
+        if (outOfSpace(error)) return "Your phone is out of space";
+        throw error;
+      }
+      changed();
+      const here = saved.length - added.length;
+      const message = `Added ${counted(added.length)}.`;
+      return here ? `${message} ${here} ${here === 1 ? "was" : "were"} already here.` : message;
     });
   });
 

@@ -9,6 +9,10 @@ export type Store = {
   close(): void;
 };
 
+/** The error of a write that didn't fit on the phone. */
+export const outOfSpace = (error: unknown) =>
+  error instanceof DOMException && error.name === "QuotaExceededError";
+
 export async function openStore(factory: IDBFactory = indexedDB): Promise<Store> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const open = factory.open("outfit-picker", 1);

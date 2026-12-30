@@ -46,3 +46,15 @@ describe("first-outfit", () => {
     expect((await store.list()).map(plain)).toEqual(earlier);
   });
 });
+
+describe("outfit-backup", () => {
+  it("AC-6: an add that throws at once keeps none of the others, and addAll rejects", async () => {
+    const store = await openStore(new IDBFactory());
+    const outfit = { photo: photo(1), occasion: "work", warmth: "cold", worn: null } as const;
+    const uncopyable = { ...outfit, extra: () => {} }; // `add` throws on a function.
+    await expect(store.addAll([outfit, uncopyable])).rejects.toMatchObject({
+      name: "DataCloneError",
+    });
+    expect(await store.list()).toEqual([]);
+  });
+});
