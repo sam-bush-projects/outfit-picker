@@ -51,7 +51,10 @@ try {
   const browser = document.createElement("div");
   const outfits = mountOutfits(browser, {
     store: protectedStore,
-    changed: () => suggestion.clear(),
+    changed: () => {
+      suggestion.clear();
+      void yours.refresh(); // The reminder and the backup button depend on how many there are.
+    },
   });
   const yours = mountBackup(backup, {
     store: protectedStore,

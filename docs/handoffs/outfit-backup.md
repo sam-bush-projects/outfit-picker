@@ -111,6 +111,13 @@ Checks in `decodeBackup`, in this order:
 - `outfits-page.test.ts`: AC-12, AC-13. Prove "next backup" by decoding one made after the delete.
 - `remove()` returns the record from the same transaction. Undo calls `addAll([outfit])` with the original id, which keeps its place and its backed-up state.
 - A restore removes a waiting Undo, or the outfit could be stored twice.
+- Settled before building:
+  - `remove()` reads and deletes in one transaction, and rejects on a missing outfit, as `setTags()` does.
+  - "Delete" is the last button of the large view, and is disabled while it works. When it worked, the list of the same occasion shows, read again, with "Deleted" and "Undo" above it. If another outfit was opened meanwhile, that one stays.
+  - "Deleted" and "Undo" have their own row, not the status line, so the next tap doesn't take the Undo away. It stays until it is used, another outfit is deleted, or `reset()`.
+  - Undo is disabled while it works, so a double tap can't store the outfit twice. When it worked, the row goes, and an open list is read again; an open large view stays.
+  - Failures: "Couldn't delete", with the outfit still open and "Delete" enabled again; "Couldn't undo", with the Undo kept for another try.
+  - `changed` is called after a delete and after an Undo that worked, never after a failure. `main.ts` then also calls the backup area's `refresh()`: the reminder and the backup button depend on the number of outfits.
 
 ### Settled before building
 
@@ -131,19 +138,19 @@ No data, guide or survey behind these; they are judgment.
 
 ## Slices
 
-| #   | State       | Branch                 | PR  |
-| --- | ----------- | ---------------------- | --- |
-| 1   | merged      | `feat/outfit-backup-1` | #16 |
-| 2   | merged      | `feat/outfit-backup-2` | #18 |
-| 3   | merged      | `feat/outfit-backup-3` | #22 |
-| 4   | merged      | `feat/outfit-backup-4` | #25 |
-| 5   | not started |                        |     |
+| #   | State     | Branch                 | PR  |
+| --- | --------- | ---------------------- | --- |
+| 1   | merged    | `feat/outfit-backup-1` | #16 |
+| 2   | merged    | `feat/outfit-backup-2` | #18 |
+| 3   | merged    | `feat/outfit-backup-3` | #22 |
+| 4   | merged    | `feat/outfit-backup-4` | #25 |
+| 5   | in review | `feat/outfit-backup-5` |     |
 
 ## Next session
 
-Start line: `Build slice 5 of docs/specs/outfit-backup.md`, in a new session from latest main.
+Start line: `Close docs/specs/outfit-backup.md once Sam has done AC-4 and AC-14`, in a new session from latest main.
 
-Now: branch none, uncommitted none, last `pnpm check` passed, next action: check that slice 4 is published, then build slice 5. Sam's AC-4 is pending. Follow-ups: read ids without photos, see Lessons; five from `first-outfit`, below.
+Now: branch `feat/outfit-backup-5`, uncommitted none, last `pnpm check` passed, next action: merge slice 5's pull request and publish it. Then, once Sam reports AC-4 and AC-14, close the spec: mark slice 5 merged, record both, set the spec to `implemented`, move the lessons and follow-ups, and delete this file (`docs/specs/README.md` step 6). Follow-ups: read ids without photos, and Undo during a restore, see Lessons; five from `first-outfit`, below.
 
 Read: this file, the spec, `docs/testing.md`, and Publishing in `packages/web/AGENTS.md` (Gotchas).
 
@@ -166,8 +173,9 @@ Lessons:
 - To test in a real browser, replace `showSaveFilePicker` with one that returns a file from `navigator.storage.getDirectory()`.
 - Saved outfits survived the update from slice 5 of `first-outfit`. In a test, call `registration.update()` and wait for the new cache before reloading, or the old version still shows.
 - After a restore only the added outfits count as backed up. Those already here still count towards the reminder: their tags may differ from the file.
-- Slice 5: Undo must keep the outfit's id, or the reminder counts it as new.
 - Publishing: in Cloudflare's asset manifest, use the first 32 characters of each file's raw SHA-256 as its hash. Then only changed files need uploading.
 - Checked for slice 3 in desktop Chromium: four outfits saved with the build of `main` survived the update, the fifth brought the reminder, and a backup removed it, also after reopening.
 - Checked for slice 4 in desktop Chromium: outfits saved with the build of `main` survived the update, a changed tag cleared the suggestion and was kept after reopening, and a restore closed the list. 102 photos of 1,200 by 1,600 pixels listed in 0.2 seconds and were all decoded in 0.5. A phone's memory is not measured: the small photos are the full stored ones.
-- `setWorn()` and `setTags()` already fail on a missing outfit, since slice 4.
+- Checked for slice 5 in desktop Chromium at 390 by 780 pixels: outfits saved with the build of `main` survived the update; a delete cleared the suggestion, updated the reminder and left the outfit out of the next backup; Undo brought back the same record; a restore took a waiting Undo away; a deleted outfit stayed gone after reopening; and with none left the backup button was off.
+- Undo tapped while a restore of the same outfit is still running can store it twice: the restore drops the Undo only when it ends. The copy can be deleted by hand. Turn the Undo off when a restore starts, and on again if it fails.
+- `main.ts` has no test for `refresh()` after a delete or Undo; it was checked in a real browser.
