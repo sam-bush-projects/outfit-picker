@@ -27,4 +27,4 @@ Now: branch claude/project-thread-ygl89i, uncommitted none, last `pnpm check` pa
 
 Read: the spec, this file, `docs/template-sync.md`.
 
-Lessons: `AGENTS.md` is 4 bytes under its cap: trim before adding.
+Lessons: `AGENTS.md` is 2 bytes under its cap: trim before adding.
