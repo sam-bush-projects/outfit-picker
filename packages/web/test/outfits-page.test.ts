@@ -1,11 +1,12 @@
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
+import { decodeBackup, encodeBackup } from "../src/backup.js";
 import { mountOutfits } from "../src/outfits-page.js";
 import { openStore, type Store } from "../src/store.js";
 import { mountSuggest } from "../src/suggest-page.js";
 import { tap } from "./tap.js";
 
-const photo = (type: string) => ({ bytes: new ArrayBuffer(1), type });
+const photo = (type: string) => ({ bytes: new TextEncoder().encode(type.slice(-1)).buffer, type });
 const fail = () => Promise.reject(new Error("broken"));
 
 /** Both pages over one store: a (Work), b (Casual), then c (Work). A photo's type stands in for it. */
@@ -59,8 +60,26 @@ async function page(wrap: (store: Store) => Partial<Store> = () => ({})) {
     await vi.waitFor(() => expect(other.querySelector("img")).not.toBeNull());
   };
   const answered = () => other.querySelector("img") !== null;
+  /** Opens the first photo of the list, one that was never worn. */
+  const openFirst = async () => {
+    shown("img")[0]!.closest("button")!.click();
+    await says("Not worn yet");
+  };
+  const deleteOff = () =>
+    shown<HTMLButtonElement>("button").find((b) => b.textContent === "Delete")!.disabled;
+  const gone = () => vi.waitFor(async () => expect(await store.get(1)).toBeUndefined());
+  /** The photos the suggest page offers for Work and Cold, one after another. */
+  const offered = async () => {
+    await suggestion();
+    const found: (string | null)[] = [];
+    while (answered()) {
+      found.push(other.querySelector("img")!.getAttribute("src"));
+      await tap(other, "Show another");
+    }
+    return found;
+  };
   // prettier-ignore
-  return { root, store, outfits, changed, photos, buttons, marked, says, shows, click, list, open, a, stored, suggestion, answered };
+  return { other, openFirst, deleteOff, gone, offered, shown, root, store, outfits, changed, photos, buttons, marked, says, shows, click, list, open, a, stored, suggestion, answered };
 }
 
 /** A `setTags` that waits until the test says whether it works. */
@@ -240,5 +259,105 @@ describe("outfit-backup", () => {
     save.finish(works);
     if (!works) await says("Couldn't save");
     else await vi.waitFor(() => expect(changed).toHaveBeenCalled());
+  });
+
+  it("AC-12: Delete takes it from the list, suggestions and next backup; Undo brings it back", async () => {
+    const { open, click, gone, shows, says, shown, buttons, store, offered, changed } =
+      await page();
+    const before = await store.get(1);
+    const backedUp = async () =>
+      (await decodeBackup(encodeBackup(await store.list()))).map((o) => o.photo.type);
+    await open();
+    expect(buttons().at(-1)).toBe("Delete");
+    click("Delete");
+    await gone();
+    await shows("c");
+    await says("Deleted");
+    const undo = shown("button").find((b) => b.textContent === "Undo")!;
+    expect(undo.compareDocumentPosition(shown("img")[0]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(await backedUp()).toEqual(["image/b", "image/c"]);
+    expect(await offered()).toEqual(["blob:image/c"]);
+    click("Undo");
+    click("Undo"); // A double tap stores it once.
+    await shows("c", "a");
+    expect(await store.get(1)).toStrictEqual(before); // The same id, photo, tags and worn day.
+    expect(await backedUp()).toEqual(["image/a", "image/b", "image/c"]);
+    expect(buttons()).not.toContain("Undo");
+    expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  it("AC-12: only the last delete can be undone, and reset() drops the Undo", async () => {
+    const { open, openFirst, click, shows, says, buttons, outfits, list, store } = await page();
+    await open();
+    click("Delete");
+    await shows("c");
+    await openFirst();
+    click("Delete");
+    await says("Nothing saved for Work yet");
+    click("Undo");
+    await shows("c");
+    expect((await store.list()).map((o) => o.id)).toEqual([2, 3]);
+    await openFirst();
+    click("Delete");
+    await says("Deleted");
+    outfits.reset();
+    await list();
+    expect(buttons()).not.toContain("Undo");
+  });
+
+  it("AC-12: an outfit opened while another is deleted stays open, also after Undo", async () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const { open, openFirst, deleteOff, click, shows, says, buttons, photos, store } = await page(
+      (store) => ({ remove: async (id) => (await held, store.remove(id)) }),
+    );
+    await open();
+    click("Delete");
+    expect(deleteOff()).toBe(true);
+    click("Back");
+    await shows("c", "a");
+    await openFirst();
+    release();
+    await says("Deleted");
+    click("Undo"); // The Undo outlasted these taps.
+    await vi.waitFor(() => expect(buttons()).not.toContain("Undo"));
+    expect(photos()).toEqual(["blob:image/c"]);
+    expect(await store.list()).toHaveLength(3);
+  });
+
+  it("AC-13: a failed delete or Undo says so, keeps what it had and can be tried again", async () => {
+    let broken = true;
+    const { open, deleteOff, click, says, shows, photos, store, changed } = await page((store) => ({
+      remove: (id) => (broken ? fail() : store.remove(id)),
+      addAll: (saved) => (broken ? fail() : store.addAll(saved)),
+    }));
+    await open();
+    click("Delete");
+    await says("Couldn't delete");
+    expect(deleteOff()).toBe(false);
+    expect(photos()).toEqual(["blob:image/a"]);
+    expect(await store.list()).toHaveLength(3);
+    expect(changed).not.toHaveBeenCalled();
+    broken = false;
+    click("Delete");
+    await shows("c");
+    broken = true;
+    click("Undo");
+    await says("Couldn't undo");
+    expect(changed).toHaveBeenCalledTimes(1);
+    broken = false;
+    click("Undo");
+    await shows("c", "a");
+  });
+
+  it("AC-13: deleting the outfit that is suggested clears the suggestion", async () => {
+    const { open, click, suggestion, answered, other } = await page();
+    await suggestion();
+    await tap(other, "Show another");
+    expect(other.querySelector("img")!.getAttribute("src")).toBe("blob:image/a");
+    await open();
+    click("Delete");
+    await vi.waitFor(() => expect(answered()).toBe(false));
   });
 });

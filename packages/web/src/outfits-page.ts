@@ -14,13 +14,13 @@ const UNREADABLE = "Couldn't open your outfits";
 
 type Deps = {
   store: Store;
-  /** Called after a tag is saved, which changes what can be suggested. */
+  /** Called after a tag is saved, a delete or an Undo, which changes what can be suggested. */
   changed?: () => void;
 };
 
 const wornText = (worn: string | null) => (worn ? `Last worn ${showDay(worn)}` : "Not worn yet");
 
-/** The saved outfits by occasion, to fix a wrong tag. Closed until it is asked for. */
+/** The saved outfits by occasion, to fix a wrong tag or delete one. Closed until it is asked for. */
 export function mountOutfits(root: HTMLElement, { store, changed }: Deps) {
   /** Counts the taps that change what is shown, so a late read never replaces a newer view. */
   let taps = 0;
@@ -41,6 +41,8 @@ export function mountOutfits(root: HTMLElement, { store, changed }: Deps) {
   const browse = el("div", {}, occasions.row, list);
   browse.hidden = true;
   const detail = el("div");
+  /** "Deleted" and its Undo, apart from the status line so that a tap doesn't take them away. */
+  const deleted = el("div");
 
   function tapped() {
     status.textContent = "";
@@ -117,6 +119,49 @@ export function mountOutfits(root: HTMLElement, { store, changed }: Deps) {
     return tags.row;
   }
 
+  /** A message can be off the screen of a phone, so it is scrolled to. */
+  function fail(message: string) {
+    status.textContent = message;
+    status.scrollIntoView?.({ block: "nearest" });
+  }
+
+  function offerUndo(outfit: Outfit) {
+    const undo = button("Undo", async () => {
+      status.textContent = "";
+      undo.disabled = true; // Or a double tap would store it twice.
+      try {
+        await store.addAll([outfit]); // With its id, so it is in the same place and backups.
+      } catch {
+        undo.disabled = false;
+        return fail("Couldn't undo");
+      }
+      row.remove();
+      changed?.();
+      if (!browse.hidden) void showList();
+    });
+    const row = el("div", {}, el("p", { role: "status" }, "Deleted"), undo);
+    deleted.replaceChildren(row);
+  }
+
+  async function remove(id: number, trigger: HTMLButtonElement) {
+    status.textContent = "";
+    trigger.disabled = true;
+    const tap = taps;
+    let outfit: Outfit;
+    try {
+      outfit = await store.remove(id);
+    } catch {
+      trigger.disabled = false;
+      return fail("Couldn't delete");
+    }
+    offerUndo(outfit);
+    changed?.();
+    // Another outfit that was opened meanwhile stays.
+    if (tap !== taps && browse.hidden) return;
+    await showList();
+    deleted.scrollIntoView?.({ block: "nearest" });
+  }
+
   async function open(id: number) {
     const tap = tapped();
     const outfit = await store.get(id).catch(() => undefined); // Read again: it may have changed.
@@ -127,25 +172,28 @@ export function mountOutfits(root: HTMLElement, { store, changed }: Deps) {
     }
     drop();
     browse.hidden = true;
+    const trash = button("Delete", () => void remove(id, trash));
     detail.replaceChildren(
       button("Back", () => void showList()),
       view("Your outfit", outfit),
       el("p", {}, wornText(outfit.worn)),
       tagRow(OCCASIONS, outfit.occasion, (value) => store.setTags(id, { occasion: value })),
       tagRow(WARMTHS, outfit.warmth, (warmth) => store.setTags(id, { warmth })),
+      trash,
     );
     root.scrollIntoView?.({ block: "nearest" });
   }
 
-  /** Back to closed, after the outfits have changed underneath. */
+  /** Back to closed and without an Undo, after the outfits have changed underneath. */
   function reset() {
     tapped();
     drop();
+    deleted.replaceChildren(); // A restore may have brought it back already.
     occasions.clear();
     browse.hidden = true;
     see.hidden = false;
   }
 
-  root.replaceChildren(status, see, browse, detail); // Status first: lower, it can be off screen.
+  root.replaceChildren(status, deleted, see, browse, detail); // Status first: lower, it can be off screen.
   return { reset };
 }

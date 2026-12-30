@@ -68,4 +68,17 @@ describe("outfit-backup", () => {
       expect(await store.list()).toEqual([]);
     },
   );
+
+  it("AC-12: remove() takes the outfit out and gives it as it was", async () => {
+    const store = await openStore(new IDBFactory());
+    await store.add({ photo: photo(1, 2), occasion: "work", warmth: "cold", worn: "2026-12-01" });
+    const [saved] = await store.list();
+    expect(plain(await store.remove(saved!.id))).toEqual(plain(saved!));
+    expect(await store.list()).toEqual([]);
+  });
+
+  it("AC-13: remove() on a missing outfit rejects", async () => {
+    const store = await openStore(new IDBFactory());
+    await expect(store.remove(7)).rejects.toThrow();
+  });
 });

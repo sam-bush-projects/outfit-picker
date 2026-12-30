@@ -9,6 +9,8 @@ export type Store = {
   /** Fails, as `setTags()` does, if there is no such outfit. */
   setWorn(id: number, worn: string | null): Promise<void>;
   setTags(id: number, tags: Partial<Pick<Outfit, "occasion" | "warmth">>): Promise<void>;
+  /** Gives the outfit as it was. Fails if there is no such outfit. */
+  remove(id: number): Promise<Outfit>;
   close(): void;
 };
 
@@ -37,16 +39,19 @@ export async function openStore(factory: IDBFactory = indexedDB): Promise<Store>
     });
 
   /** Reads and writes in one transaction, so it can't undo another change to the outfit. */
-  const change = async (id: number, changes: Partial<Outfit>) => {
-    await run("readwrite", (s) => {
+  const onSaved = (id: number, write: (s: IDBObjectStore, saved: Outfit) => void) =>
+    run<Outfit>("readwrite", (s) => {
       const get = s.get(id);
       get.onsuccess = () => {
         // Not a throw: in a browser that would also be an uncaught error on the page.
-        if (get.result) s.put({ ...get.result, ...changes });
+        if (get.result) write(s, get.result);
         else s.transaction.abort();
       };
       return get;
     });
+
+  const change = async (id: number, changes: Partial<Outfit>) => {
+    await onSaved(id, (s, saved) => s.put({ ...saved, ...changes }));
   };
 
   return {
@@ -73,6 +78,7 @@ export async function openStore(factory: IDBFactory = indexedDB): Promise<Store>
     get: (id) => run<Outfit | undefined>("readonly", (s) => s.get(id)),
     setWorn: (id, worn) => change(id, { worn }),
     setTags: change,
+    remove: (id) => onSaved(id, (s) => s.delete(id)),
     close: () => db.close(),
   };
 }
