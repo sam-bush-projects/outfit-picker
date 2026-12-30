@@ -231,3 +231,13 @@ describe("first-outfit", () => {
     expect(persist?.mock.calls.length ?? 0).toBeLessThanOrEqual(1);
   });
 });
+
+describe("outfit-backup", () => {
+  it("AC-1: protection is also asked for after outfits are restored", async () => {
+    const persist = vi.fn(async () => true);
+    const { store } = await protect(persist);
+    await store.addAll([outfit, outfit]);
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1));
+    expect(await store.list()).toHaveLength(2);
+  });
+});

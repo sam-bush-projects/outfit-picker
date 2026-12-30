@@ -31,5 +31,10 @@ export function protectOnSave(store: Store, { persist, memory }: Deps): Store {
       // Not awaited: the answer must never fail or delay a save.
       ask().catch(() => {});
     },
+    addAll: async (outfits) => {
+      const ids = await store.addAll(outfits);
+      if (ids.length) ask().catch(() => {});
+      return ids;
+    },
   };
 }

@@ -31,6 +31,9 @@ scripts/**
 **/fetch/**
 packages/web/src/weather.ts
 
+# Reads files from outside
+packages/web/src/backup.ts
+
 # Deploy
 packages/web/public/_headers
 **/deploy/**
