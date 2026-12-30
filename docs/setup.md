@@ -124,3 +124,5 @@ A spec stays `approved (… pending after merge)` until these are recorded in it
 | first-outfit           | AC-5        | An Android phone. Slice 1 was published 2026-12-27                           | done 2026-12-28                                     |
 | first-outfit           | AC-12       | An Android phone, once slice 3 is published                                  | pending                                             |
 | first-outfit           | AC-18       | An Android phone, once slice 5 is published                                  | done 2026-12-28                                     |
+| outfit-backup          | AC-4        | An Android phone, once slice 1 is published                                  | pending                                             |
+| outfit-backup          | AC-14       | An Android phone, once slice 5 is published                                  | pending                                             |
