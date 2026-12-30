@@ -122,7 +122,7 @@ A spec stays `approved (… pending after merge)` until these are recorded in it
 | retro-collect-accuracy | AC-5        | `pnpm retro:collect --since 2026-12-25` after merge, `gh` signed in          | done 2026-12-27                                     |
 | usage-handoff          | AC-6        | Trusted local Pro or Max session, after merge; `check` fails at 1: restore   | pending                                             |
 | first-outfit           | AC-5        | An Android phone. Slice 1 was published 2026-12-27                           | done 2026-12-28                                     |
-| first-outfit           | AC-12       | An Android phone. Slice 3 is published (checked 2026-12-29)                  | pending                                             |
+| first-outfit           | AC-12       | An Android phone. Slice 3 is published (checked 2026-12-29)                  | done 2026-12-29                                     |
 | first-outfit           | AC-18       | An Android phone, once slice 5 is published                                  | done 2026-12-28                                     |
 | outfit-backup          | AC-4        | An Android phone, once slice 1 is published                                  | pending                                             |
 | outfit-backup          | AC-14       | An Android phone, once slice 5 is published                                  | pending                                             |

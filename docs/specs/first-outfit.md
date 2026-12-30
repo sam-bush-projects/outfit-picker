@@ -1,5 +1,5 @@
 ---
-status: approved # draft | approved | implemented | superseded
+status: implemented # draft | approved | implemented | superseded
 phase: product # harness | product
 packages: [web]
 evidence-date: 2026-12-27 # the day the sources were read
@@ -110,7 +110,7 @@ Product-owner decisions, dated.
 ## Dependencies
 
 - Brief: [outfit-picker](../briefs/outfit-picker.md).
-- Weather: [Open-Meteo's forecast](https://open-meteo.com/en/docs), daily `apparent_temperature_max`. [Its terms](https://open-meteo.com/en/terms) allow free use for non-commercial apps, under 10,000 calls a day, ask for attribution (CC BY 4.0), and say its logs can hold coordinates for up to 90 days. Not checked yet: that a browser page may call it directly. AC-12 proves it.
+- Weather: [Open-Meteo's forecast](https://open-meteo.com/en/docs), daily `apparent_temperature_max`. [Its terms](https://open-meteo.com/en/terms) allow free use for non-commercial apps, under 10,000 calls a day, ask for attribution (CC BY 4.0), and say its logs can hold coordinates for up to 90 days. A browser page may call it directly: proven by AC-12.
 - Camera: [`capture` on a file input](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/capture).
 - Protected storage: [Chrome decides by itself](https://web.dev/articles/persistent-storage), partly by whether the app is installed, and may refuse.
 - Publishing: Sam's Cloudflare connection, with access to `samuelbush.me`.
@@ -120,5 +120,5 @@ Product-owner decisions, dated.
 Filled in after merge for any live-procedure criterion: date, command, result, link.
 
 - **AC-5 (reported 2026-12-28):** passed, on Sam's phone at `outfits-test.samuelbush.me`. Sam was given the four steps on 2026-12-27 and reported "all worked correctly".
-- **AC-12:** pending.
+- **AC-12 (reported 2026-12-29):** passed, on Sam's phone at the same address. Sam was asked to tap an occasion and "Use my location", and whether today's temperature shows with a warmth already picked. Reported: "Yes weather is correct". Not said separately: that the Open-Meteo credit shows. The page always shows it with the temperature (`suggest-page.ts`), and an AC-11 test checks the link.
 - **AC-18 (reported 2026-12-28):** passed, on Sam's phone at the same address, with slice 5 published. Sam was asked to save an outfit, add the app to the home screen, turn on airplane mode and open it from the icon. Reported: "added to home screen" and "worked offline". Not said separately: that it opened full screen.

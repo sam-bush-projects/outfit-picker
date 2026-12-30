@@ -150,14 +150,23 @@ No data, guide or survey behind these; they are judgment.
 
 Start line: `Close docs/specs/outfit-backup.md once Sam has done AC-4 and AC-14`, in a new session from latest main.
 
-Now: branch `feat/outfit-backup-5`, uncommitted none, last `pnpm check` passed, next action: merge slice 5's pull request and publish it. Then, once Sam reports AC-4 and AC-14, close the spec: mark slice 5 merged, record both, set the spec to `implemented`, move the lessons and follow-ups, and delete this file (`docs/specs/README.md` step 6). Follow-ups: read ids without photos, and Undo during a restore, see Lessons.
+Now: branch `feat/outfit-backup-5`, uncommitted none, last `pnpm check` passed, next action: merge slice 5's pull request and publish it. Then, once Sam reports AC-4 and AC-14, close the spec: mark slice 5 merged, record both, set the spec to `implemented`, move the lessons and follow-ups, and delete this file (`docs/specs/README.md` step 6). Follow-ups: read ids without photos, and Undo during a restore, see Lessons; five from `first-outfit`, below.
 
-Read: this file, the spec, `docs/testing.md`, and Publishing and Lessons in `docs/handoffs/first-outfit.md`.
+Read: this file, the spec, `docs/testing.md`, and Publishing in `packages/web/AGENTS.md` (Gotchas).
+
+Follow-ups from `first-outfit`, for a slice here or a small fix:
+
+- #5: after saving a photo from the "Nothing saved" message, that message stays until a warmth is tapped again.
+- #5: if "Wear it" fails after another button was tapped, the page doesn't say so.
+- #5: "No Cold outfit is free today" also shows when no Cold outfit was ever saved.
+- #10: storage protection is asked for once, so a refusal before the app is installed is final. Consider asking again after installing.
+- Replace the golden slice example (`AGENTS.md`, Golden slice) with this app's own first slice, in its own PR.
 
 Lessons:
 
 - Tests and docs count towards the 600-line cap. Slice 1 came to about 500, half of it tests.
 - `AGENTS.md` is 7 bytes under its cap: trim before adding.
+- A cloud session starts on Node 22: put Node 26 first on `PATH` in every command (`docs/setup.md`). It lists the agents in `.claude/agents/` only after its first turn; until then, start a general-purpose agent, with the model from the agent file, and tell it to read and follow that file.
 - `refresh()` loads every photo only to count the outfits. Since slice 3 it needs their ids too, so the store would have to read keys only (`getAllKeys()`).
 - Checked for slice 2 in desktop Chromium with `_headers` unchanged: 100 photos (100 MB) download in under a second, and restore on the same phone and on an empty one.
 - 100 photos of about 1 MB each, in desktop Chromium: a backup or a restore took under 2 seconds. A phone is slower, and is not measured.

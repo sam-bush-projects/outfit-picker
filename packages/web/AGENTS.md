@@ -19,7 +19,7 @@ Run `pnpm --filter @ai-bootstrap/web dev` (or `build`, `test`, `typecheck`).
 ## Gotchas
 
 - happy-dom does no layout: check CSS in a real browser at phone size, light and dark.
-- Publishing: Claude uploads `dist` to the Worker `outfits-test` (`outfits-test.samuelbush.me`). An upload that skips Wrangler may not apply `_headers`: check the live headers, and compare the live HTML with `dist/index.html`.
+- Publishing: Claude uploads `dist` to the Worker `outfits-test` (`outfits-test.samuelbush.me`) with the Cloudflare connector, after the merge: an assets upload session, the files, then a `PUT` of the script with `assets.jwt` and the text of `_headers` in `assets.config._headers`. Compare each file's SHA-256 with `dist` before uploading. An upload that skips Wrangler may not apply `_headers`: check the live headers, and compare the live HTML with `dist/index.html`.
 - After a publish, the first opening still shows the old version; the next one shows the new one. Check with a fresh browser profile, or open the page twice.
 - Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there.
 - To test offline: serve the build with the lines of `_headers`, open it once, stop the server, and open it again with the same profile.
