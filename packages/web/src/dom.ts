@@ -27,15 +27,26 @@ export function choices<T>(options: readonly (readonly [T, string])[], pick: (va
     row.append(choice);
   }
   press();
-  return { row, clear: () => press(), choose: (value: T) => buttons.get(value)?.click() };
+  return {
+    row,
+    clear: () => press(),
+    /** Marks `value` without calling `pick`. */
+    mark: (value: T) => press(buttons.get(value)),
+    choose: (value: T) => buttons.get(value)?.click(),
+  };
 }
 
 export function photoView(alt: string) {
   const img = el("img", { alt });
+  const release = () => {
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.removeAttribute("src");
+  };
   return {
     img,
+    release,
     show({ bytes, type }: { bytes: ArrayBuffer; type: string }) {
-      if (img.src) URL.revokeObjectURL(img.src);
+      release();
       img.src = URL.createObjectURL(new Blob([bytes], { type }));
     },
   };

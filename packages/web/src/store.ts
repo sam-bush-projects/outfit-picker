@@ -5,7 +5,10 @@ export type Store = {
   /** All of them or none. Gives the new ids. */
   addAll(outfits: Omit<Outfit, "id">[]): Promise<number[]>;
   list(): Promise<Outfit[]>;
+  get(id: number): Promise<Outfit | undefined>;
+  /** Fails, as `setTags()` does, if there is no such outfit. */
   setWorn(id: number, worn: string | null): Promise<void>;
+  setTags(id: number, tags: Partial<Pick<Outfit, "occasion" | "warmth">>): Promise<void>;
   close(): void;
 };
 
@@ -29,8 +32,22 @@ export async function openStore(factory: IDBFactory = indexedDB): Promise<Store>
       const transaction = db.transaction("outfits", mode);
       const request = work(transaction.objectStore("outfits"));
       transaction.oncomplete = () => resolve(request.result);
-      transaction.onabort = () => reject(transaction.error);
+      // No error means it was aborted here.
+      transaction.onabort = () => reject(transaction.error ?? new Error("Nothing was written"));
     });
+
+  /** Reads and writes in one transaction, so it can't undo another change to the outfit. */
+  const change = async (id: number, changes: Partial<Outfit>) => {
+    await run("readwrite", (s) => {
+      const get = s.get(id);
+      get.onsuccess = () => {
+        // Not a throw: in a browser that would also be an uncaught error on the page.
+        if (get.result) s.put({ ...get.result, ...changes });
+        else s.transaction.abort();
+      };
+      return get;
+    });
+  };
 
   return {
     add: async (outfit) => {
@@ -53,13 +70,9 @@ export async function openStore(factory: IDBFactory = indexedDB): Promise<Store>
         }
       }),
     list: () => run<Outfit[]>("readonly", (s) => s.getAll()),
-    setWorn: async (id, worn) => {
-      await run("readwrite", (s) => {
-        const get = s.get(id);
-        get.onsuccess = () => s.put({ ...get.result, worn });
-        return get;
-      });
-    },
+    get: (id) => run<Outfit | undefined>("readonly", (s) => s.get(id)),
+    setWorn: (id, worn) => change(id, { worn }),
+    setTags: change,
     close: () => db.close(),
   };
 }
