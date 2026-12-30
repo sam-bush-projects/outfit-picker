@@ -136,14 +136,14 @@ No data, guide or survey behind these; they are judgment.
 | 1   | merged      | `feat/outfit-backup-1` | #16 |
 | 2   | merged      | `feat/outfit-backup-2` | #18 |
 | 3   | merged      | `feat/outfit-backup-3` | #22 |
-| 4   | in review   | `feat/outfit-backup-4` |     |
+| 4   | merged      | `feat/outfit-backup-4` | #25 |
 | 5   | not started |                        |     |
 
 ## Next session
 
 Start line: `Build slice 5 of docs/specs/outfit-backup.md`, in a new session from latest main.
 
-Now: branch `feat/outfit-backup-4`, uncommitted none, last `pnpm check` passed, next action: merge slice 4's pull request and publish it. Sam's AC-4 is pending. Follow-up: read ids without photos, see Lessons.
+Now: branch none, uncommitted none, last `pnpm check` passed, next action: check that slice 4 is published, then build slice 5. Sam's AC-4 is pending. Follow-ups: read ids without photos, see Lessons; five from `first-outfit`, below.
 
 Read: this file, the spec, `docs/testing.md`, and Publishing in `packages/web/AGENTS.md` (Gotchas).
 
@@ -153,6 +153,7 @@ Follow-ups from `first-outfit`, for a slice here or a small fix:
 - #5: if "Wear it" fails after another button was tapped, the page doesn't say so.
 - #5: "No Cold outfit is free today" also shows when no Cold outfit was ever saved.
 - #10: storage protection is asked for once, so a refusal before the app is installed is final. Consider asking again after installing.
+- Replace the golden slice example (`AGENTS.md`, Golden slice) with this app's own first slice, in its own PR.
 
 Lessons:
 
