@@ -17,3 +17,9 @@ Run `pnpm --filter @ai-bootstrap/web dev` (or `build`, `test`, `typecheck`).
 
 - happy-dom does no layout: check CSS in a real browser at phone size, light and dark.
 - Publishing: Claude uploads `dist` to the Worker `outfits-test` (`outfits-test.samuelbush.me`). An upload that skips Wrangler may not apply `_headers`: check the live headers, and compare the live HTML with `dist/index.html`.
+- After a publish, the first opening still shows the old version; the next one shows the new one. Check with a fresh browser profile, or open the page twice.
+- Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there.
+- To test offline: serve the build with the lines of `_headers`, open it once, stop the server, and open it again with the same profile.
+- To see the real "out of space" error, run Chromium with its profile on a 40 MB `tmpfs` and save large photos. DevTools' quota override has no effect.
+- The status line sits above the photo: below the buttons, a phone's screen cuts it off.
+- Estimating a slice: count its tests too. In `first-outfit` slices 2 to 5 they were 1.6 to 2.9 times the source lines. Write them as tables (`it.each`) from the start.
