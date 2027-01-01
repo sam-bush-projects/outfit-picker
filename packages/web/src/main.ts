@@ -65,6 +65,7 @@ try {
       suggestion.clear();
       outfits.reset();
     },
+    restoring: outfits.holdUndo,
     ...(window.showSaveFilePicker && {
       saveScreen: (suggestedName: string) => window.showSaveFilePicker!({ suggestedName }),
     }),

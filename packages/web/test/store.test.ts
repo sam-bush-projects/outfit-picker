@@ -69,6 +69,16 @@ describe("outfit-backup", () => {
     },
   );
 
+  it("AC-16: ids() gives the id of every outfit, without reading one", async () => {
+    const store = await openStore(new IDBFactory());
+    const outfit = { photo: photo(1), occasion: "work", warmth: "cold", worn: null } as const;
+    const ids = await store.addAll([outfit, outfit, outfit]);
+    await store.remove(ids[1]!);
+    const reads = vi.spyOn(IDBObjectStore.prototype, "getAll");
+    expect(await store.ids()).toEqual([ids[0], ids[2]]);
+    expect(reads).not.toHaveBeenCalled();
+  });
+
   it("AC-12: remove() takes the outfit out and gives it as it was", async () => {
     const store = await openStore(new IDBFactory());
     await store.add({ photo: photo(1, 2), occasion: "work", warmth: "cold", worn: "2026-12-01" });

@@ -1,9 +1,11 @@
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
 import { decodeBackup, encodeBackup } from "../src/backup.js";
+import { mountBackup } from "../src/backup-page.js";
 import { mountOutfits } from "../src/outfits-page.js";
 import { openStore, type Store } from "../src/store.js";
 import { mountSuggest } from "../src/suggest-page.js";
+import { remembering } from "./backup-mount.js";
 import { tap } from "./tap.js";
 
 const photo = (type: string) => ({ bytes: new TextEncoder().encode(type.slice(-1)).buffer, type });
@@ -349,6 +351,80 @@ describe("outfit-backup", () => {
     broken = false;
     click("Undo");
     await shows("c", "a");
+  });
+
+  /** Deletes a, then restores a backup that holds it, wired as in `main.ts`. Waits at its write. */
+  async function restoring() {
+    const p = await page();
+    const backup = encodeBackup(await p.store.list());
+    await p.open();
+    p.click("Delete");
+    await p.says("Deleted");
+    let end!: (works: boolean) => void;
+    const ended = new Promise<boolean>((resolve) => (end = resolve));
+    const addAll = vi.fn<Store["addAll"]>(async (saved) =>
+      (await ended) ? p.store.addAll(saved) : fail(),
+    );
+    const area = document.createElement("div");
+    mountBackup(area, {
+      store: { ...p.store, addAll },
+      today: () => "2026-12-29",
+      memory: () => remembering().storage,
+      changed: p.outfits.reset,
+      restoring: p.outfits.holdUndo,
+    });
+    const input = area.querySelector("input")!;
+    Object.defineProperty(input, "files", { value: [new File([backup], "outfits.backup")] });
+    input.dispatchEvent(new Event("change"));
+    const undo = () => p.shown<HTMLButtonElement>("button").find((b) => b.textContent === "Undo")!;
+    expect(undo().disabled).toBe(true); // At once, before the file is read.
+    await vi.waitFor(() => expect(addAll).toHaveBeenCalled());
+    return { ...p, undo, end };
+  }
+
+  it("AC-15: Undo is off while a restore runs, so the outfit is stored once", async () => {
+    const { store, undo, end, buttons } = await restoring();
+    undo().click();
+    await new Promise((done) => setTimeout(done, 20)); // Time for an Undo to store it.
+    end(true);
+    await vi.waitFor(() => expect(buttons()).not.toContain("Undo"));
+    const types = (await store.list()).map((o) => o.photo.type);
+    expect(types.sort()).toEqual(["image/a", "image/b", "image/c"]);
+  });
+
+  it("AC-15: Undo works again after a restore that failed", async () => {
+    const { store, undo, end } = await restoring();
+    end(false);
+    await vi.waitFor(() => expect(undo().disabled).toBe(false));
+    undo().click();
+    await vi.waitFor(async () => expect(await store.list()).toHaveLength(3));
+  });
+
+  it("AC-15: a delete or a failed Undo during a restore leaves the Undo off", async () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const { open, click, says, shown, outfits } = await page(() => ({
+      addAll: async () => (await held, fail()),
+    }));
+    const off = () =>
+      shown<HTMLButtonElement>("button").find((b) => b.textContent === "Undo")!.disabled;
+    await open();
+    outfits.holdUndo(true);
+    click("Delete");
+    await says("Deleted");
+    expect(off()).toBe(true);
+    outfits.holdUndo(false);
+    expect(off()).toBe(false);
+    click("Undo");
+    outfits.holdUndo(true);
+    outfits.holdUndo(false);
+    expect(off()).toBe(true); // Still being undone.
+    outfits.holdUndo(true);
+    release();
+    await says("Couldn't undo");
+    expect(off()).toBe(true);
+    outfits.holdUndo(false);
+    expect(off()).toBe(false);
   });
 
   it("AC-13: deleting the outfit that is suggested clears the suggestion", async () => {

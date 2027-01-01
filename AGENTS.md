@@ -6,7 +6,7 @@
 
 ## Status
 
-- **Exists:** harness, guardrails; `web`: `first-outfit` 1-6, `outfit-backup` 1-5. **Planned:** rest.
+- **Exists:** harness, guardrails; `web`: `first-outfit` 1-6, `outfit-backup` 1-6. **Planned:** rest.
 
 ## Commands
 
