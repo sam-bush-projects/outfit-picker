@@ -61,6 +61,8 @@ Merge queue notes:
 
 Status line: the project `statusLine` replaces your own. To keep yours, set `statusLine` in `.claude/settings.local.json`; you lose the usage warning unless your script pipes its stdin to `.claude/hooks/run.sh statusline`.
 
+Agents in a cloud thread: the ones in `.claude/agents/` are listed only after the session's first turn. Until then, start a general-purpose agent, with the model from the agent file, and tell it to read and follow that file.
+
 ## GitHub MCP token
 
 - A fine-grained personal access token, for this repository only, with read-only permissions: Metadata, Contents, Issues, Pull requests, Actions.
@@ -126,5 +128,5 @@ A spec stays `approved (… pending after merge)` until these are recorded in it
 | first-outfit           | AC-5        | An Android phone. Slice 1 was published 2026-12-27                           | done 2026-12-28                                     |
 | first-outfit           | AC-12       | An Android phone. Slice 3 is published (checked 2026-12-29)                  | done 2026-12-29                                     |
 | first-outfit           | AC-18       | An Android phone, once slice 5 is published                                  | done 2026-12-28                                     |
-| outfit-backup          | AC-4        | An Android phone, once slice 1 is published                                  | pending                                             |
-| outfit-backup          | AC-14       | An Android phone, once slice 5 is published                                  | pending                                             |
+| outfit-backup          | AC-4        | An Android phone, once slice 1 is published                                  | done 2026-12-31                                     |
+| outfit-backup          | AC-14       | An Android phone, once slice 5 is published                                  | done 2026-12-31                                     |

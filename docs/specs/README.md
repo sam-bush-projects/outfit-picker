@@ -81,7 +81,7 @@ Too small:
 | [mcp](mcp.md) | harness | root, harness | implemented |
 | [merge-main-before-push](merge-main-before-push.md) | harness | root, harness | approved (AC-5 pending after merge) |
 | [model-selection](model-selection.md) | harness | root, harness | approved (AC-5 pending after merge) |
-| [outfit-backup](outfit-backup.md) | product | web | approved (AC-4, AC-14 pending after merge) |
+| [outfit-backup](outfit-backup.md) | product | web | implemented |
 | [pr-loop](pr-loop.md) | harness | root, harness | implemented |
 | [pre-push-review](pre-push-review.md) | harness | root, harness | implemented |
 | [refactor-step](refactor-step.md) | harness | root, harness | implemented |
