@@ -144,8 +144,8 @@ describe("outfit-backup", () => {
 
   it("AC-7: outfits that can't be read are reported, until they can be", async () => {
     const store = await phone(1);
-    const list = vi.fn(store.list).mockRejectedValueOnce(new Error("unreadable"));
-    const p = await mount({ ...store, list }); // Its first `refresh()` must not reject.
+    const ids = vi.fn(store.ids).mockRejectedValueOnce(new Error("unreadable"));
+    const p = await mount({ ...store, ids }); // Its first `refresh()` must not reject.
     expect(p.status()).toBe("Couldn't open your outfits");
     await p.page.refresh();
     expect([p.status(), p.save.disabled]).toEqual(["", false]);
@@ -157,14 +157,14 @@ describe("outfit-backup", () => {
   ])("AC-7: an unreadable list never replaces the message of a %s", async (action, message) => {
     const store = await phone(2);
     let broken = false;
-    const list = () => (broken ? Promise.reject(new Error("unreadable")) : store.list());
+    const ids = () => (broken ? Promise.reject(new Error("unreadable")) : store.ids());
     const file = screen();
     file.close.mockImplementation(async () => void (broken = true));
     const addAll: typeof store.addAll = async (outfits) => {
       broken = true;
       return store.addAll(outfits);
     };
-    const p = await mount({ ...store, list, addAll }, file.open);
+    const p = await mount({ ...store, ids, addAll }, file.open);
     if (action === "backup") p.save.click();
     else {
       const empty = new File([encodeBackup([])], "outfits.backup");
@@ -175,6 +175,15 @@ describe("outfit-backup", () => {
     await pause();
     await p.page.refresh();
     expect(p.status()).toBe(message);
+  });
+
+  it("AC-16: opening the area reads no photo, also with a reminder to show", async () => {
+    const store = await phone(5);
+    const list = vi.fn(store.list);
+    const p = await mount({ ...store, list });
+    expect(p.save.disabled).toBe(false);
+    expect(p.root.textContent).toContain("5 outfits aren't in a backup");
+    expect(list).not.toHaveBeenCalled();
   });
 
   const REMINDER = "5 outfits aren't in a backup";

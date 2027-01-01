@@ -5,6 +5,8 @@ export type Store = {
   /** All of them or none. Gives the new ids. */
   addAll(outfits: Omit<Outfit, "id">[]): Promise<number[]>;
   list(): Promise<Outfit[]>;
+  /** The id of every outfit, without loading a photo. */
+  ids(): Promise<number[]>;
   get(id: number): Promise<Outfit | undefined>;
   /** Fails, as `setTags()` does, if there is no such outfit. */
   setWorn(id: number, worn: string | null): Promise<void>;
@@ -75,6 +77,7 @@ export async function openStore(factory: IDBFactory = indexedDB): Promise<Store>
         }
       }),
     list: () => run<Outfit[]>("readonly", (s) => s.getAll()),
+    ids: async () => (await run("readonly", (s) => s.getAllKeys())) as number[],
     get: (id) => run<Outfit | undefined>("readonly", (s) => s.get(id)),
     setWorn: (id, worn) => change(id, { worn }),
     setTags: change,

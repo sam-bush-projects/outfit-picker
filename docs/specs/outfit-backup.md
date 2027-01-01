@@ -1,5 +1,5 @@
 ---
-status: implemented # draft | approved | implemented | superseded
+status: approved # draft | approved | implemented | superseded
 phase: product # harness | product
 packages: [web]
 evidence-date: 2026-12-29 # the day the sources were read
@@ -56,7 +56,7 @@ Saved outfits exist only in the browser on Sam's phone. A lost phone or cleared 
 
 - "See my outfits" shows the four occasions. A tap on one shows its outfits as small photos, newest first.
 - A tap on a photo shows it large, with its occasion, warmth and the day it was last worn. A tap on another occasion or warmth saves at once.
-- "Delete" removes the outfit at once and shows "Deleted" with an Undo.
+- "Delete" removes the outfit at once and shows "Deleted" with an Undo. The Undo is off while a restore runs.
 - After a change, a delete or a restore, any suggestion on the page is cleared, so an old answer can't be tapped.
 
 ## Acceptance criteria
@@ -75,6 +75,8 @@ Saved outfits exist only in the browser on Sam's phone. A lost phone or cleared 
 - **AC-12:** Given an outfit, when "Delete" is tapped, then it is gone from the list, the suggestions and the next backup; when Undo is tapped, then it is back with the same photo, tags and worn day. — `packages/web/test/outfits-page.test.ts`
 - **AC-13:** Given deleting fails, then the outfit stays and the page says "Couldn't delete"; given a suggestion of that outfit is showing, when it is deleted, then the suggestion is cleared. — `packages/web/test/outfits-page.test.ts`
 - **AC-14 (live procedure):** Given slice 5 is published, when Sam changes the warmth of one outfit, deletes another, taps Undo, then deletes it again, closes the app and opens it, then the change is kept and the deleted outfit is gone. — results recorded below.
+- **AC-15:** Given an outfit was deleted and its Undo shows, when a restore starts, then the Undo is off until the restore ends, so the outfit can't be stored twice; given the restore fails, then the Undo works again. — `packages/web/test/outfits-page.test.ts`, `packages/web/test/main.test.ts`
+- **AC-16:** Given saved outfits, when the page opens, then the backup button and the reminder are right without loading any photo. — `packages/web/test/backup-page.test.ts`, `packages/web/test/store.test.ts`
 
 ## Slices
 
@@ -85,6 +87,7 @@ Saved outfits exist only in the browser on Sam's phone. A lost phone or cleared 
 | 3   | AC-8, AC-9             | The reminder to save a backup.                                                                               | 150             |
 | 4   | AC-10, AC-11           | Seeing saved outfits by occasion, to fix a wrong tag.                                                        | 280             |
 | 5   | AC-12, AC-13, AC-14    | Deleting an outfit, with Undo.                                                                               | 170             |
+| 6   | AC-15, AC-16           | A safe Undo during a restore, and a backup area that opens without loading photos.                           | 260             |
 
 ## Open questions
 
@@ -101,6 +104,7 @@ Product-owner decisions, dated.
   - The reminder appears after 5 outfits that aren't in a backup, not once a month.
   - Restoring adds the missing outfits and leaves the rest alone. It does not replace everything.
   - Deleting happens at once, with Undo, and does not ask first.
+- 2027-01-01: Sam answered "Yes all" to a list of seven follow-ups. Two of them are slice 6 here: no duplicate outfit when Undo is tapped during a restore, and a backup area that opens without loading every photo. Sam then approved AC-15 and AC-16, and a third review round, on a decision card the same day.
 
 ## Dependencies
 

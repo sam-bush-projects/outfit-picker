@@ -14,6 +14,8 @@ type Deps = {
   memory: () => Pick<Storage, "getItem" | "setItem">;
   /** Called after a restore, which changes what can be suggested. */
   changed: () => void;
+  /** Called with true when a restore starts, and with false when it ends, also if it failed. */
+  restoring?: (on: boolean) => void;
 };
 
 const counted = (n: number) => `${n} ${n === 1 ? "outfit" : "outfits"}`;
@@ -27,7 +29,7 @@ function download(file: Blob, name: string) {
 
 export function mountBackup(
   root: HTMLElement,
-  { store, today, saveScreen, memory, changed }: Deps,
+  { store, today, saveScreen, memory, changed, restoring }: Deps,
 ) {
   let count = 0;
   // Also kept here, so the reminder works when storage can't be used.
@@ -58,9 +60,9 @@ export function mountBackup(
   /** Never rejects, and never replaces another message that is shown. */
   async function refresh() {
     try {
-      const outfits = await store.list();
-      count = outfits.length;
-      const unsaved = toRemind(outfits, kept.ids);
+      const ids = await store.ids();
+      count = ids.length;
+      const unsaved = toRemind(ids, kept.ids);
       reminder.textContent = unsaved ? `${unsaved} outfits aren't in a backup` : "";
       if (status.textContent === UNREADABLE) status.textContent = "";
     } catch {
@@ -112,6 +114,7 @@ export function mountBackup(
     const file = input.files?.[0];
     input.value = ""; // So the same file can be chosen again.
     if (!file) return;
+    restoring?.(true);
     void during("Couldn't restore the backup", async () => {
       const saved = await decodeBackup(file);
       const added = missing(saved, await store.list());
@@ -126,7 +129,7 @@ export function mountBackup(
       const here = saved.length - added.length;
       const message = `Added ${counted(added.length)}.`;
       return here ? `${message} ${here} ${here === 1 ? "was" : "were"} already here.` : message;
-    });
+    }).finally(() => restoring?.(false));
   });
 
   try {
