@@ -1,5 +1,5 @@
 ---
-status: approved # draft | approved | implemented | superseded
+status: implemented # draft | approved | implemented | superseded
 phase: product # harness | product
 packages: [web]
 evidence-date: 2026-12-29 # the day the sources were read
@@ -113,5 +113,5 @@ Product-owner decisions, dated.
 
 Filled in after merge for any live-procedure criterion: date, command, result, link.
 
-- **AC-4:** pending.
-- **AC-14:** pending.
+- **AC-4 (reported 2026-12-31):** passed, on Sam's phone at `outfits-test.samuelbush.me`. Sam was asked to save a backup to Google Drive, restore it in an incognito tab and tap a saved outfit's occasion and warmth. Reported: "Backup worked google drive was offered", then, asked whether the restore worked and the outfit came up, "Yes restored in incognito". Not said separately: that the outfit came up after its tags were tapped.
+- **AC-14 (reported 2026-12-31):** passed, on Sam's phone at the same address, with slice 5 ([#28](https://github.com/sam-bush-projects/outfit-picker/pull/28)) published on 2026-12-30. Sam was asked to change an outfit's warmth, delete another, tap Undo, delete it again, close the app and reopen it. Reported: "All steps passed".

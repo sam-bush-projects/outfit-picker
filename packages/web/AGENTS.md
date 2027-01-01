@@ -19,10 +19,15 @@ Run `pnpm --filter @ai-bootstrap/web dev` (or `build`, `test`, `typecheck`).
 ## Gotchas
 
 - happy-dom does no layout: check CSS in a real browser at phone size, light and dark.
-- Publishing: Claude uploads `dist` to the Worker `outfits-test` (`outfits-test.samuelbush.me`) with the Cloudflare connector, after the merge: an assets upload session, the files, then a `PUT` of the script with `assets.jwt` and the text of `_headers` in `assets.config._headers`. Compare each file's SHA-256 with `dist` before uploading. An upload that skips Wrangler may not apply `_headers`: check the live headers, and compare the live HTML with `dist/index.html`.
+- Publishing: Claude uploads `dist` to the Worker `outfits-test` (`outfits-test.samuelbush.me`) with the Cloudflare connector, after the merge: an assets upload session, the files, then a `PUT` of the script with `assets.jwt` and the text of `_headers` in `assets.config._headers`. In the asset manifest, use the first 32 characters of each file's raw SHA-256 as its hash: then only changed files are uploaded. Compare each file's SHA-256 with `dist` before uploading. An upload that skips Wrangler may not apply `_headers`: check the live headers, and compare the live HTML with `dist/index.html`.
 - After a publish, the first opening still shows the old version; the next one shows the new one. Check with a fresh browser profile, or open the page twice.
-- Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there.
+- Saved outfits must survive each publish. In a real browser, save with the build of `main`, serve the new build at the same address, and check that the outfits are still there. Call `registration.update()` and wait for the new cache before reloading, or the old version still shows.
 - To test offline: serve the build with the lines of `_headers`, open it once, stop the server, and open it again with the same profile.
 - To see the real "out of space" error, run Chromium with its profile on a 40 MB `tmpfs` and save large photos. DevTools' quota override has no effect.
+- To test a backup in a real browser, replace `showSaveFilePicker` with one that returns a file from `navigator.storage.getDirectory()`, or remove it to get a download.
+- Speed, in desktop Chromium: 100 photos of about 1 MB back up or restore in under 2 seconds. 102 photos of 1,200 by 1,600 pixels list in 0.2 seconds and are all decoded in 0.5. A phone is slower, and is not measured.
+- If two outfits share a photo and one is deleted, a restore does not bring that one back: `missing()` compares photos only, and the photo is still on the phone.
+- After a restore, only the added outfits count as backed up: the tags of those already here may differ from the file. Undo of a delete keeps the outfit's id, or the reminder would count it as new.
+- `main.ts` has no test for updating the reminder and the backup button after a delete or Undo: check it in a real browser.
 - The status line sits above the photo: below the buttons, a phone's screen cuts it off.
 - Estimating a slice: count its tests too. In `first-outfit` slices 2 to 5 they were 1.6 to 2.9 times the source lines. Write them as tables (`it.each`) from the start.
