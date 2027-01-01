@@ -10,7 +10,7 @@ Small open points from `first-outfit` and `outfit-backup`, both implemented. Non
 
 Start line: `Build the next web follow-up from docs/handoffs/web-follow-ups.md`, in a new session from latest main.
 
-Now: branch `feat/outfit-backup-6` built, not pushed, last `pnpm check` passed, next action: Sam approves AC-15 and AC-16 of `outfit-backup` and a third review round, then open its PR for the two follow-ups below. Delete each one here when it is done or dropped, and this file with the last.
+Now: branch none, uncommitted none, last `pnpm check` passed, next action: build the two follow-ups below, which Sam asked for on 2027-01-01 ("Yes all"), as `outfit-backup` slice 6. Delete each one here when it is done or dropped, and this file with the last.
 
 Read: this file, `packages/web/AGENTS.md`.
 

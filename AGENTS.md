@@ -44,7 +44,7 @@ pnpm pr:queue <n>  # queue: your own green PR; others when asked
 
 ## Golden slice
 
-This app's first slice: new features copy its file structure, not its content. `checkGoldenSlice()` checks these lines.
+The files of this app's first feature: new features copy their structure, not their content. `checkGoldenSlice()` checks these lines.
 
 - `docs/specs/first-outfit.md` — spec
 - `packages/web/src/pick.ts` — domain
