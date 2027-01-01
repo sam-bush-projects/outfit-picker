@@ -36,8 +36,13 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weathe
 
   const view = photoView("Suggested outfit");
   const answer = el("div");
+  /** Says that "Wear it" or its Undo failed. Apart from the answer, which a later tap replaces. */
+  const failed = el("p", { role: "status" });
+  /** The message that there is nothing for these tags, while it is the answer. */
+  let nothing: HTMLElement | null = null;
   const occasions = choices(OCCASIONS, (value) => {
     occasion = value;
+    failed.textContent = "";
     clear();
     warmthStep.hidden = false;
     if (todays() !== null) return useHigh();
@@ -116,12 +121,18 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weathe
     index = 0;
     if (matches.length) return show();
     const label = labelOf(OCCASIONS, occasion);
-    const nothing = outfits.some((o) => o.occasion === occasion)
+    const text = outfits.some((o) => o.occasion === occasion)
       ? `Nothing for ${label} and ${labelOf(WARMTHS, warmth)} yet`
       : `Nothing saved for ${label} yet`;
     const take = button("Take a photo", () => addPhoto?.("take-photo"));
     const choose = button("Choose photos", () => addPhoto?.("choose-photos"));
-    answer.replaceChildren(el("p", {}, nothing), row(take, choose));
+    nothing = el("p", {}, text);
+    answer.replaceChildren(nothing, row(take, choose));
+  }
+
+  /** After a photo is saved, "nothing for these tags" may be wrong. Any other answer stays. */
+  function saved() {
+    if (answer.contains(nothing)) clear();
   }
 
   const row = (...buttons: HTMLButtonElement[]) => el("div", { className: "row" }, ...buttons);
@@ -142,6 +153,7 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weathe
     wear.className = "primary";
     const another = button("Show another", () => {
       tapped();
+      failed.textContent = "";
       index++;
       show();
     });
@@ -149,33 +161,39 @@ export function mountSuggest(root: HTMLElement, { store, today, addPhoto, weathe
     answer.scrollIntoView?.({ block: "nearest" });
   }
 
-  /** True if saved and `from` is still shown: a late result never replaces a newer answer. */
-  async function record(id: number, worn: string | null, from: HTMLButtonElement) {
+  /**
+   * True if it is saved and `from` is still shown: a late result never replaces a newer answer.
+   * If it fails, `failure` shows in either case.
+   */
+  async function record(id: number, worn: string | null, from: HTMLButtonElement, failure: string) {
+    failed.textContent = "";
     const saved = await store.setWorn(id, worn).then(
       () => true,
       () => false,
     );
-    if (!answer.contains(from)) return false;
-    if (!saved) answer.append(el("p", { role: "status" }, "Couldn't save"));
-    return saved;
+    if (!saved) {
+      failed.textContent = failure;
+      failed.scrollIntoView?.({ block: "nearest" });
+    }
+    return saved && answer.contains(from);
   }
 
   /** `outfit.worn` still holds the day from before, which Undo writes back. */
   async function wearIt(outfit: Outfit, wear: HTMLButtonElement, another: HTMLButtonElement) {
     tapped();
     wear.disabled = another.disabled = true;
-    if (!(await record(outfit.id, today(), wear))) {
+    if (!(await record(outfit.id, today(), wear, "Couldn't save what you wore"))) {
       wear.disabled = another.disabled = false;
       return;
     }
     const undo = button("Undo", async () => {
       tapped();
-      if (await record(outfit.id, outfit.worn, undo)) show();
+      if (await record(outfit.id, outfit.worn, undo, "Couldn't undo")) show();
     });
     const done = el("p", { role: "status" }, "Enjoy your day");
     answer.replaceChildren(view.img, done, row(undo));
   }
 
-  root.replaceChildren(el("h2", {}, "What to wear"), occasions.row, warmthStep, answer);
-  return { clear };
+  root.replaceChildren(el("h2", {}, "What to wear"), occasions.row, warmthStep, failed, answer);
+  return { clear, saved };
 }

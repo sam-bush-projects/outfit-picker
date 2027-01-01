@@ -185,6 +185,111 @@ describe("first-outfit", () => {
   });
 });
 
+describe("first-outfit", () => {
+  const broken = () => Promise.reject(new Error("broken"));
+  const SAVE = "Couldn't save what you wore";
+
+  it.each([
+    ["Wear it", SAVE],
+    ["Undo", "Couldn't undo"],
+  ])(
+    "AC-20: a failed %s says so above the photo, and can be tapped again",
+    async (action, text) => {
+      let fails = action === "Wear it";
+      const { root, says, shows, buttons } = await page([["image/a", "cold"]], (store) => ({
+        ...store,
+        setWorn: (id, worn) => (fails ? broken() : store.setWorn(id, worn)),
+      }));
+      await tap(root, "Work");
+      await tap(root, "Cold");
+      await shows("image/a");
+      if (action === "Undo") {
+        await tap(root, "Wear it");
+        await says("Enjoy your day");
+        fails = true;
+        await tap(root, "Undo");
+      } else await tap(root, "Wear it");
+      await says(text);
+      const line = [...root.querySelectorAll("[role=status]")].find((e) => e.textContent === text)!;
+      expect(line.compareDocumentPosition(root.querySelector("img")!)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      fails = false;
+      await tap(root, action);
+      await vi.waitFor(() => expect(buttons()).toContain(action === "Undo" ? "Wear it" : "Undo"));
+      expect(root.textContent).not.toContain(text);
+    },
+  );
+
+  it.each([
+    ["Wear it", "Warm", SAVE],
+    ["Wear it", "Casual", SAVE],
+    ["Undo", "Casual", "Couldn't undo"],
+  ])("AC-20: a %s that fails after a tap on %s still says so", async (action, later, text) => {
+    const { hold, release } = holder();
+    let fails = false;
+    const { root, src, shows, says } = await page(
+      [
+        ["image/a", "cold"],
+        ["image/c", "warm"],
+      ],
+      (store) => ({
+        ...store,
+        setWorn: (id, worn) => {
+          const fail = fails;
+          return hold(async () => (fail ? null : store.setWorn(id, worn))).then((saved) =>
+            saved === null ? broken() : undefined,
+          );
+        },
+      }),
+    );
+    await tap(root, "Work");
+    await tap(root, "Cold");
+    await shows("image/a");
+    fails = action === "Wear it";
+    await tap(root, "Wear it");
+    if (action === "Undo") {
+      await release();
+      fails = true;
+      await tap(root, "Undo");
+    }
+    await tap(root, later);
+    if (later === "Warm") await shows("image/c");
+    const shown = src();
+    await release();
+    await says(text);
+    expect(src()).toBe(shown); // The newer answer stays.
+    await tap(root, "Casual");
+    expect(root.textContent).not.toContain(text);
+  });
+
+  it.each(["Casual", "Work"])(
+    "AC-21: saved() takes away the message that there is nothing for %s",
+    async (occasion) => {
+      const { root, suggest, says, buttons } = await page([["image/c", "warm"]]);
+      await tap(root, occasion);
+      await tap(root, "Cold");
+      await says("Nothing ");
+      suggest.saved();
+      expect(root.textContent).not.toContain("Nothing ");
+      expect(buttons()).not.toContain("Take a photo");
+      const marked = [...root.querySelectorAll('[aria-pressed="true"]')];
+      expect(marked.map((b) => b.textContent)).toEqual([occasion]);
+    },
+  );
+
+  it("AC-21: saved() leaves a suggestion alone", async () => {
+    const { root, suggest, src, shows } = await page([["image/a", "cold"]]);
+    await tap(root, "Casual");
+    await tap(root, "Cold");
+    await tap(root, "Work");
+    await tap(root, "Cold");
+    await shows("image/a");
+    suggest.saved();
+    expect(src()).toBe("blob:image/a");
+  });
+});
+
 describe("outfit-backup", () => {
   it.each(["shown", "still on its way"])(
     "AC-5: clear() after a restore drops an answer %s, and keeps the occasion",

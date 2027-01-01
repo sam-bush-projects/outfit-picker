@@ -78,6 +78,15 @@ describe("first-outfit", () => {
     expect(asked([outfit(7, "work", "warm")], "cold", "2027-03-30")).toEqual([]);
   });
 
+  it("AC-19: with no match saved at all, the reason says so, and not that none is free", () => {
+    const outfits = [
+      outfit(1, "work", "mild"),
+      outfit(2, "casual", "cold"), // Another occasion: not a match for Work.
+    ];
+    const reason = "You haven't saved a Cold outfit for Work yet. This one is for Mild.";
+    expect(asked(outfits, "cold", "2027-03-30")).toEqual([[1, reason]]);
+  });
+
   it("AC-7: both neighbours of Mild are one list, and a rested match shuts out the rest", () => {
     const outfits = [
       outfit(1, "work", "warm", "2027-03-10"),

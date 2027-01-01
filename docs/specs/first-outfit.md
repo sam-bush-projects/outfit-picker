@@ -46,7 +46,7 @@ Getting dressed takes a decision every morning, even when you already own outfit
 - A worn outfit rests: it is not suggested until 7 calendar days after the day it was worn.
 - Order: outfits not worn yet first, oldest saved first, then the one worn longest ago.
 - "Wear it" records today and shows "Enjoy your day" with an Undo. "Show another" goes to the next match and changes nothing.
-- If nothing matches, the app offers the closest outfit and says why (order: see Decisions). After the last one it says "That's all of them" with "Start again".
+- If nothing matches, the app offers the closest outfit and says why: no match is free, or none was ever saved (order: see Decisions). After the last one it says "That's all of them" with "Start again".
 
 **Weather**
 
@@ -80,6 +80,10 @@ Getting dressed takes a decision every morning, even when you already own outfit
 - **AC-16:** Given the build, when its files are read, then there is a web app manifest with a name, icons of 192 and 512 pixels and `standalone` display, and the service worker keeps every built file for use without a connection. — `packages/web/test/install.test.ts`
 - **AC-17:** Given the first outfit is saved, then the app asks the browser to protect its storage, once and not on opening; given the browser refuses, then saving still works. — `packages/web/test/install.test.ts`
 - **AC-18 (live procedure):** Given slice 5 is published, when Sam adds the app to the home screen, turns on airplane mode and opens it from the icon, then it opens full screen, asks how warm it is, and suggests a saved outfit. — results recorded below.
+- **AC-19:** Given a Mild Work outfit, a Cold Casual one and no Cold Work one, when Work and Cold are chosen, then the Mild one shows with "You haven't saved a Cold outfit for Work yet. This one is for Mild."; given a Cold Work outfit that rests, then the reason still says that none is free today. — `packages/web/test/pick.test.ts`
+- **AC-20:** Given saving fails after "Wear it" is tapped, then "Couldn't save what you wore" shows above the photo, also when another button was tapped meanwhile, and that button's answer stays; given Undo fails, then "Couldn't undo" shows in the same way. — `packages/web/test/suggest-page.test.ts`
+- **AC-21:** Given the page says there is nothing for the chosen tags, when a photo is saved, then that message is gone and the occasion stays chosen; given a suggestion shows, then it stays. — `packages/web/test/suggest-page.test.ts`, `packages/web/test/main.test.ts`
+- **AC-22:** Given the browser was asked to protect the storage before the app was installed, when the app is opened from the home screen, then it is asked once more, and never again; given nothing was saved yet, then it is asked only after the first save. This adds one request to AC-17. — `packages/web/test/install.test.ts`, `packages/web/test/main.test.ts`
 
 ## Slices
 
@@ -90,6 +94,7 @@ Getting dressed takes a decision every morning, even when you already own outfit
 | 3   | AC-9, AC-10, AC-11, AC-12    | The warmth comes from today's weather.                                                               | 230             |
 | 4   | AC-13, AC-14, AC-15          | Many old photos in one go, stored at a sensible size.                                                | 230             |
 | 5   | AC-16, AC-17, AC-18          | Opens from the home screen, also without a connection.                                               | 190             |
+| 6   | AC-19, AC-20, AC-21, AC-22   | Clearer messages, and a second request to protect the outfits once the app is installed.             | 290             |
 
 ## Open questions
 
@@ -106,6 +111,7 @@ Product-owner decisions, dated.
   - Warmth, from today's highest "feels like" temperature: Cold below 10 °C (50 °F), Warm from 21 °C (70 °F), Mild between.
   - Nothing matches: first the same occasion one warmth step away, then a resting outfit that matches.
 - 2026-12-27: Sam asked for vertical slices and for agents to queue their own pull requests in the merge queue. This replaces "Sam merges" above.
+- 2027-01-01: Sam answered "Yes all" to a list of seven follow-ups. Four of them are slice 6 here: say when no outfit was ever saved, say when "Wear it" fails, clear the "Nothing saved" message after a save, and ask again to protect the outfits after installing. The exact wording, and asking at the first opening from the home screen, are the agent's judgment.
 
 ## Dependencies
 

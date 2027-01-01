@@ -120,7 +120,8 @@ function remembering() {
 async function protect(persist?: () => Promise<boolean>, memory = remembering()) {
   const factory = new IDBFactory();
   const deps = { ...(persist && { persist }), memory };
-  const reopen = async () => protectOnSave(await openStore(factory), deps);
+  const reopen = async (installed = false) =>
+    protectOnSave(await openStore(factory), { ...deps, installed });
   return { store: await reopen(), reopen };
 }
 const outfit = {
@@ -209,6 +210,35 @@ describe("first-outfit", () => {
     await pause();
     expect(persist).toHaveBeenCalledTimes(1);
     expect(await again.list()).toHaveLength(3);
+  });
+
+  it("AC-22: asked before installing, it asks once more when opened from the home screen", async () => {
+    const persist = vi.fn(async () => false);
+    const { store, reopen } = await protect(persist);
+    await store.add(outfit);
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1));
+    await reopen();
+    await pause();
+    expect(persist).toHaveBeenCalledTimes(1); // Opened in the browser again.
+    const installed = await reopen(true);
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(2));
+    await installed.add(outfit);
+    await (await reopen(true)).add(outfit);
+    await (await reopen()).add(outfit);
+    await pause();
+    expect(persist).toHaveBeenCalledTimes(2);
+  });
+
+  it("AC-22: installed before anything is saved, it asks once, after the first save", async () => {
+    const persist = vi.fn(async () => false);
+    const { reopen } = await protect(persist);
+    const installed = await reopen(true);
+    await pause();
+    expect(persist).not.toHaveBeenCalled();
+    await installed.add(outfit);
+    await (await reopen(true)).add(outfit);
+    await pause();
+    expect(persist).toHaveBeenCalledTimes(1);
   });
 
   const blocked = () => {
