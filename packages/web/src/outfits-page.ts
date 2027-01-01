@@ -43,6 +43,9 @@ export function mountOutfits(root: HTMLElement, { store, changed }: Deps) {
   const detail = el("div");
   /** "Deleted" and its Undo, apart from the status line so that a tap doesn't take them away. */
   const deleted = el("div");
+  let held = false;
+  /** Turns the Undo that is offered now on or off. */
+  let enableUndo = () => {};
 
   function tapped() {
     status.textContent = "";
@@ -125,20 +128,31 @@ export function mountOutfits(root: HTMLElement, { store, changed }: Deps) {
     status.scrollIntoView?.({ block: "nearest" });
   }
 
+  /** Off while a restore runs, which may bring the same outfit back: both would store it. */
+  function holdUndo(on: boolean) {
+    held = on;
+    enableUndo();
+  }
+
   function offerUndo(outfit: Outfit) {
+    let undoing = false;
     const undo = button("Undo", async () => {
       status.textContent = "";
-      undo.disabled = true; // Or a double tap would store it twice.
+      undoing = true; // Or a double tap would store it twice.
+      enableUndo();
       try {
         await store.addAll([outfit]); // With its id, so it is in the same place and backups.
       } catch {
-        undo.disabled = false;
+        undoing = false;
+        enableUndo();
         return fail("Couldn't undo");
       }
       row.remove();
       changed?.();
       if (!browse.hidden) void showList();
     });
+    enableUndo = () => (undo.disabled = undoing || held);
+    enableUndo();
     const row = el("div", {}, el("p", { role: "status" }, "Deleted"), undo);
     deleted.replaceChildren(row);
   }
@@ -195,5 +209,5 @@ export function mountOutfits(root: HTMLElement, { store, changed }: Deps) {
   }
 
   root.replaceChildren(status, deleted, see, browse, detail); // Status first: lower, it can be off screen.
-  return { reset };
+  return { reset, holdUndo };
 }

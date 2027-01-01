@@ -75,8 +75,8 @@ export const missing = (saved: Saved[], here: Outfit[]) =>
   saved.filter(({ photo }) => !here.some((o) => sameBytes(o.photo.bytes, photo.bytes)));
 
 /** How many outfits to remind of: those whose id isn't in a backup, once there are 5. Else 0. */
-export function toRemind(outfits: { id: number }[], backedUp: number[]) {
+export function toRemind(ids: number[], backedUp: number[]) {
   const safe = new Set(backedUp);
-  const count = outfits.filter(({ id }) => !safe.has(id)).length;
+  const count = ids.filter((id) => !safe.has(id)).length;
   return count >= 5 ? count : 0;
 }
