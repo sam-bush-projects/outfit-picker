@@ -36,7 +36,6 @@ pnpm test:e2e                                  # slow drills, from the repo root
 | `test/fixtures/slices/`       | Spec directories for `checkSpecSlices()`; `README.md` lists the cases.                        |
 | `test/fixtures/evidence/`     | A spec that passes `checkSpecEvidence()`; the test edits it per error case.                   |
 | `test/fixtures/golden-slice/` | Project roots for `checkGoldenSlice()`; `README.md` lists the cases.                          |
-| `test/golden-slice.test.ts`   | The golden slice's own test: the example spec's slice 1 (`docs/examples/golden-slice/`).      |
 | `test/fixtures/setup-check/`  | Fake `gh` and recorded `gh api` scenarios for `scripts/setup-check.mjs`; see its `README.md`. |
 | `test/fixtures/template-sync` | A sync ledger and `--input` JSON for `scripts/template-sync.mjs`.                             |
 | `test/fixtures/pr-queue/`     | Fake `gh` and a ready PR for `scripts/pr-queue.mjs`; see its `README.md`.                     |
@@ -66,7 +65,7 @@ pnpm test:e2e                                  # slow drills, from the repo root
 - `docs/specs/retro-collect-accuracy.md` → `test/retro-collect.test.ts` (script: `scripts/retro-collect.mjs`)
 - `docs/specs/retro-collect-week.md` → `test/retro-collect.test.ts`, `test/retro.test.ts` (script: `scripts/retro-collect.mjs`; workflow: `.github/workflows/retro.yml`; skill: `retro`)
 - `docs/specs/setup-check.md` → `test/setup-check.test.ts` (script: `scripts/setup-check.mjs`)
-- `docs/specs/vertical-slices.md` → `test/vertical-slices.test.ts`, `test/slice-size.test.ts`, `test/golden-slice.test.ts` (checker: `src/specs.ts`; scripts: `scripts/slice-size.mjs`, `scripts/core-lines.mjs`)
+- `docs/specs/vertical-slices.md` → `test/vertical-slices.test.ts`, `test/slice-size.test.ts` (checker: `src/specs.ts`; scripts: `scripts/slice-size.mjs`, `scripts/core-lines.mjs`)
 - `docs/specs/slice-sizing.md` → `test/slice-size.test.ts`, `test/slice-sizing.test.ts` (scripts: `scripts/slice-size.mjs`, `scripts/core-lines.mjs`)
 - `docs/specs/template-sync.md` → `test/template-sync.test.ts`, `test/skills.test.ts` (script: `scripts/template-sync.mjs`; skill: `port-template`)
 - `docs/specs/session-per-slice.md` → `test/session-per-slice.test.ts` (checker: `src/handoffs.ts`; skills: `implement-spec`, `open-pr`)

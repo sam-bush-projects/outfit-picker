@@ -1,5 +1,5 @@
 ---
-status: implemented # draft | approved | implemented | superseded
+status: approved # draft | approved | implemented | superseded
 phase: product # harness | product
 packages: [web]
 evidence-date: 2026-12-29 # the day the sources were read
@@ -104,7 +104,7 @@ Product-owner decisions, dated.
   - The reminder appears after 5 outfits that aren't in a backup, not once a month.
   - Restoring adds the missing outfits and leaves the rest alone. It does not replace everything.
   - Deleting happens at once, with Undo, and does not ask first.
-- 2027-01-01: Sam answered "Yes all" to a list of seven follow-ups. Two of them are slice 6 here: no duplicate outfit when Undo is tapped during a restore, and a backup area that opens without loading every photo.
+- 2027-01-01: Sam answered "Yes all" to a list of seven follow-ups. Two of them are slice 6 here: no duplicate outfit when Undo is tapped during a restore, and a backup area that opens without loading every photo. Sam then approved AC-15 and AC-16, and a third review round, on a decision card the same day.
 
 ## Dependencies
 

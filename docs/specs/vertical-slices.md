@@ -125,6 +125,7 @@ Product-owner decisions, dated.
 - 2026-12-13: pair slices with two guardrails: a golden reference slice that new features copy, and shared invariants kept in domain entities, not slice handlers.
 - 2026-12-13: the template's main goal is to make copied projects' agents work in vertical slices, not horizontal layers. The harness's own future changes follow the same rules.
 - 2026-12-25 (`approval-rules`): "ask the human after each slice and, on yes, commit" is replaced. An approved spec covers the commit, push and PR of its slices without asking; each slice still gets its own session. See `docs/specs/approval-rules.md`.
+- 2027-01-01: Sam asked for the golden slice to be replaced, as planned above ("Yes all" to a list of follow-ups). `AGENTS.md` now names this app's first slice: `first-outfit`, with its rule in `pick.ts`. The example under `docs/examples/golden-slice/` and its test are gone. `docs/examples/sliced-feature-spec.md` stays, because AC-11 checks it.
 
 ## Dependencies
 
