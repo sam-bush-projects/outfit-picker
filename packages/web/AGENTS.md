@@ -14,7 +14,7 @@ Run `pnpm --filter @ai-bootstrap/web dev` (or `build`, `test`, `typecheck`).
 - `src/protect.ts`: after the first save, asks the browser once to protect its storage, and once more when the app is first opened from the home screen. `offline.ts` (used by `vite.config.ts`): writes `sw.js`, which keeps every built file for use without a connection. `public/manifest.webmanifest` and the icons: adding to the home screen.
 - `public/_headers`: `noindex`, `no-transform`, and a policy that blocks outside requests, Open-Meteo's forecast aside. `wrangler.jsonc`: the test Worker.
 - `docs/specs/first-outfit.md`: `test/pick.test.ts`, `test/store.test.ts`, `test/save.test.ts`, `test/photo.test.ts`, `test/suggest-page.test.ts`, `test/weather.test.ts`, `test/install.test.ts`, `test/main.test.ts`.
-- `docs/specs/outfit-backup.md`: `test/backup.test.ts`, `test/backup-page.test.ts`, `test/outfits-page.test.ts`, and the `outfit-backup` cases in `test/store.test.ts` and `test/suggest-page.test.ts`.
+- `docs/specs/outfit-backup.md`: `test/backup.test.ts`, `test/backup-page.test.ts`, `test/outfits-page.test.ts`, and the `outfit-backup` cases in `test/store.test.ts`, `test/suggest-page.test.ts` and `test/main.test.ts`.
 
 ## Gotchas
 

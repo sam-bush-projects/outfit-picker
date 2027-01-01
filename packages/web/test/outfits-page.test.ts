@@ -353,53 +353,50 @@ describe("outfit-backup", () => {
     await shows("c", "a");
   });
 
-  /** Deletes a, then starts a restore on the same page, as `main.ts` wires the two. */
-  async function restoring(wrap?: (store: Store) => Partial<Store>) {
-    const p = await page(wrap);
+  /** Deletes a, then restores a backup that holds it, wired as in `main.ts`. Waits at its write. */
+  async function restoring() {
+    const p = await page();
     const backup = encodeBackup(await p.store.list());
     await p.open();
     p.click("Delete");
     await p.says("Deleted");
-    let finish!: (file: Blob) => void;
-    const file = new File([backup], "outfits.backup");
-    const held = new Promise<Blob>((resolve) => (finish = resolve));
-    // The file's start is read first: the restore waits there.
-    file.slice = () => ({ text: async () => (await held).text() }) as Blob;
+    let end!: (works: boolean) => void;
+    const ended = new Promise<boolean>((resolve) => (end = resolve));
+    const addAll = vi.fn<Store["addAll"]>(async (saved) =>
+      (await ended) ? p.store.addAll(saved) : fail(),
+    );
     const area = document.createElement("div");
     mountBackup(area, {
-      store: p.store,
+      store: { ...p.store, addAll },
       today: () => "2026-12-29",
       memory: () => remembering().storage,
       changed: p.outfits.reset,
       restoring: p.outfits.holdUndo,
     });
     const input = area.querySelector("input")!;
-    Object.defineProperty(input, "files", { value: [file] });
+    Object.defineProperty(input, "files", { value: [new File([backup], "outfits.backup")] });
     input.dispatchEvent(new Event("change"));
-    const undo = () => p.shown<HTMLButtonElement>("button").find((b) => b.textContent === "Undo");
-    const end = (works: boolean) =>
-      finish(works ? new Blob(['{"format":"outfit-picker"']) : new Blob(["not a backup"]));
+    const undo = () => p.shown<HTMLButtonElement>("button").find((b) => b.textContent === "Undo")!;
+    expect(undo().disabled).toBe(true); // At once, before the file is read.
+    await vi.waitFor(() => expect(addAll).toHaveBeenCalled());
     return { ...p, undo, end };
   }
 
   it("AC-15: Undo is off while a restore runs, so the outfit is stored once", async () => {
     const { store, undo, end, buttons } = await restoring();
-    expect(undo()!.disabled).toBe(true);
-    undo()!.click();
+    undo().click();
+    await new Promise((done) => setTimeout(done, 20)); // Time for an Undo to store it.
     end(true);
     await vi.waitFor(() => expect(buttons()).not.toContain("Undo"));
-    expect((await store.list()).map((o) => o.photo.type).sort()).toEqual([
-      "image/a",
-      "image/b",
-      "image/c",
-    ]);
+    const types = (await store.list()).map((o) => o.photo.type);
+    expect(types.sort()).toEqual(["image/a", "image/b", "image/c"]);
   });
 
   it("AC-15: Undo works again after a restore that failed", async () => {
     const { store, undo, end } = await restoring();
     end(false);
-    await vi.waitFor(() => expect(undo()!.disabled).toBe(false));
-    undo()!.click();
+    await vi.waitFor(() => expect(undo().disabled).toBe(false));
+    undo().click();
     await vi.waitFor(async () => expect(await store.list()).toHaveLength(3));
   });
 

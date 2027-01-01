@@ -56,7 +56,7 @@ Saved outfits exist only in the browser on Sam's phone. A lost phone or cleared 
 
 - "See my outfits" shows the four occasions. A tap on one shows its outfits as small photos, newest first.
 - A tap on a photo shows it large, with its occasion, warmth and the day it was last worn. A tap on another occasion or warmth saves at once.
-- "Delete" removes the outfit at once and shows "Deleted" with an Undo.
+- "Delete" removes the outfit at once and shows "Deleted" with an Undo. The Undo is off while a restore runs.
 - After a change, a delete or a restore, any suggestion on the page is cleared, so an old answer can't be tapped.
 
 ## Acceptance criteria
