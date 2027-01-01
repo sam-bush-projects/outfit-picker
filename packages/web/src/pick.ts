@@ -79,10 +79,13 @@ export function suggest(
     (o) => o.occasion === occasion && Math.abs(step(o.warmth) - step(warmth)) === 1 && rested(o),
   );
   const asked = labelOf(WARMTHS, warmth);
+  const why = matches.length
+    ? `No ${asked} outfit is free today.`
+    : `You haven't saved a ${asked} outfit for ${labelOf(OCCASIONS, occasion)} yet.`;
   return [
     ...near.map((outfit) => ({
       outfit,
-      reason: `No ${asked} outfit is free today. This one is for ${labelOf(WARMTHS, outfit.warmth)}.`,
+      reason: `${why} This one is for ${labelOf(WARMTHS, outfit.warmth)}.`,
     })),
     // No match is free here, so every one of them has a worn day.
     ...matches.map((outfit) => ({ outfit, reason: woreThis(daysSince(outfit.worn!, today)) })),

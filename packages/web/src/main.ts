@@ -47,6 +47,7 @@ try {
   const protectedStore = protectOnSave(store, {
     persist: async () => (await navigator.storage?.persist?.()) ?? false,
     memory: () => localStorage,
+    installed: matchMedia("(display-mode: standalone)").matches,
   });
   const browser = document.createElement("div");
   const outfits = mountOutfits(browser, {
@@ -72,6 +73,7 @@ try {
   void yours.refresh();
   const add: typeof protectedStore.add = async (outfit) => {
     await protectedStore.add(outfit);
+    suggestion.saved();
     // Not awaited: it must never fail or delay a save.
     void yours.refresh();
   };
