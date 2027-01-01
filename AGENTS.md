@@ -44,13 +44,13 @@ pnpm pr:queue <n>  # queue: your own green PR; others when asked
 
 ## Golden slice
 
-The reference slice: new features copy its file structure. A project replaces it with its own first real slice. `checkGoldenSlice()` checks these lines.
+The files of this app's first feature: new features copy their structure, not their content. `checkGoldenSlice()` checks these lines.
 
-- `docs/examples/sliced-feature-spec.md` — spec
-- `docs/examples/golden-slice/domain.ts` — domain
-- `docs/examples/golden-slice/handler.ts` — handler
-- `packages/harness/test/golden-slice.test.ts` — test
-- `docs/examples/golden-slice/README.md` — doc
+- `docs/specs/first-outfit.md` — spec
+- `packages/web/src/pick.ts` — domain
+- `packages/web/src/suggest-page.ts` — handler
+- `packages/web/test/pick.test.ts` — test
+- `packages/web/test/suggest-page.test.ts` — test
 
 ## Conventions
 
